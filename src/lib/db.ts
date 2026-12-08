@@ -14,6 +14,12 @@ export const initDB = () => {
   }
 };
 
+export const resetToMockNotes = (): NoteWithTags[] => {
+  storage.set(NOTES_KEY, JSON.stringify(MOCK_NOTES));
+  storage.set('db_initialized', true);
+  return MOCK_NOTES;
+};
+
 export const getNotes = (): NoteWithTags[] => {
   const notesString = storage.getString(NOTES_KEY);
   return notesString ? JSON.parse(notesString) : [];
@@ -27,6 +33,6 @@ export const addNote = (note: NoteWithTags) => {
 
 export const deleteNote = (id: string) => {
   const currentNotes = getNotes();
-  const updatedNotes = currentNotes.filter(note => note.id !== id);
+  const updatedNotes = currentNotes.filter((note) => note.id !== id);
   storage.set(NOTES_KEY, JSON.stringify(updatedNotes));
 };

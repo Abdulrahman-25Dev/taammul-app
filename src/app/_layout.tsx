@@ -1,13 +1,22 @@
-// @ts-ignore: Expo handles the side-effect import of the global stylesheet.
 import "./global.css";
 import { Stack } from "expo-router";
 import { useEffect } from "react";
 import { I18nManager } from "react-native";
 import * as SplashScreen from 'expo-splash-screen';
+import { useFonts } from 'expo-font';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  // تأكد من أسماء الخطوط لو غيرت اسمها في مجلد assets/fonts
+const [fontsLoaded, fontsError] = useFonts({
+  "IBMPlexSansArabic-Regular": require("../../assets/fonts/IBMPlexSansArabic-Regular.ttf"),
+  "IBMPlexSansArabic-Medium": require("../../assets/fonts/IBMPlexSansArabic-Medium.ttf"),
+  "IBMPlexSansArabic-SemiBold": require("../../assets/fonts/IBMPlexSansArabic-SemiBold.ttf"),
+  "IBMPlexSansArabic-Bold": require("../../assets/fonts/IBMPlexSansArabic-Bold.ttf"),
+  "AmiriQuran-Regular": require("../../assets/fonts/AmiriQuran-Regular.ttf"),
+});
+
   useEffect(() => {
     // تفعيل اللغة العربية RTL
     if (!I18nManager.isRTL) {
@@ -15,9 +24,14 @@ export default function RootLayout() {
       I18nManager.forceRTL(true);
     }
     
-    // إخفاء شاشة البداية بعد التحميل
-    SplashScreen.hideAsync();
-  }, []);
+    if (fontsLoaded) {
+      SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded]);
+
+  if (!fontsLoaded) {
+    return null; // أو شاشة تحميل مبدئية
+  }
 
   return (
     <Stack screenOptions={{ headerShown: false }}>

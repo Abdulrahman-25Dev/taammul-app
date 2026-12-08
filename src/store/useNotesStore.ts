@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { getNotes, addNote as dbAddNote, deleteNote as dbDeleteNote, initDB } from '../lib/db';
+import { getNotes, addNote as dbAddNote, deleteNote as dbDeleteNote, initDB, resetToMockNotes } from '../lib/db';
 import { NoteWithTags } from '../types';
 
 type NotesState = {
@@ -27,4 +27,9 @@ export const useNotesStore = create<NotesState>((set) => ({
     dbDeleteNote(id);
     set((state) => ({ notes: state.notes.filter(n => n.id !== id) }));
   },
+
+  resetNotes: () => {
+  const notes = resetToMockNotes();
+  set({ notes });
+},
 }));

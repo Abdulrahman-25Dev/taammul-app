@@ -26,7 +26,7 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
 
       {/* نص الآية بخط المصحف ومساحة نفس مريحة */}
       {Boolean(note.ayahText) && (
-        <Text className="text-light-text dark:text-brand-gold text-3xl font-quran leading-[58px] mb-5">
+        <Text className="text-light-text dark:text-brand-gold text-3xl text-center font-quran leading-[58px] mb-5">
           {note.ayahText}
         </Text>
       )}
@@ -37,7 +37,7 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
       )}
 
       {/* نص التأمل */}
-      <Text className="text-light-text dark:text-dark-text text-base font-plex leading-8 mb-6">
+      <Text className="text-light-text text-center dark:text-dark-text text-base font-plex leading-8 mb-6">
         {note.text}
       </Text>
 

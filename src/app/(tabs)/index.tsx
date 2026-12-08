@@ -1,5 +1,12 @@
 import { useEffect } from "react";
-import { View, Text, ScrollView, TouchableOpacity, useColorScheme } from "react-native";
+import {
+  View,
+  Text,
+  ScrollView,
+  FlatList,
+  TouchableOpacity,
+  useColorScheme,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { User } from "lucide-react-native";
 import { HeroCard } from "../../components/HeroCard";
@@ -41,43 +48,45 @@ export default function Index() {
 
       {/* المحتوى القابل للتمرير */}
       <ScrollView
-        className="flex-1 px-4"
-        contentContainerStyle={{ paddingTop: 14, paddingBottom: 110 }}
+        className="flex-1"
+        contentContainerStyle={{ paddingTop: 14, paddingBottom: 120 }}
         showsVerticalScrollIndicator={false}
       >
         {/* البطاقة المميزة */}
         {heroNote && (
-          <View className="mb-7">
+          <View className="px-4 mb-7">
             <HeroCard note={heroNote} />
           </View>
         )}
 
-        {/* فاصل هادئ قبل التأملات السابقة */}
-        {otherNotes.length > 0 && (
-          <View className="flex-row items-center justify-between mb-3.5 px-1">
-            <View className="flex-row items-center gap-2">
-              <Text className="text-light-muted dark:text-dark-muted text-sm font-plex-semibold">
-                تأملات سابقة
+        {/* قسم التأملات السابقة بالسحب الأفقي */}
+        {otherNotes.length > 0 ? (
+          <View>
+            <View className="flex-row items-center justify-between mb-3.5 px-5">
+              <View className="flex-row items-center gap-2">
+                <Text className="text-light-muted dark:text-dark-muted text-sm font-plex-semibold">
+                  تأملات سابقة
+                </Text>
+                <View className="h-[1px] w-10 bg-light-border dark:bg-dark-border" />
+              </View>
+
+              <Text className="text-light-muted dark:text-dark-muted text-xs font-plex-medium">
+                {otherNotes.length}
               </Text>
-              <View className="h-[1px] w-10 bg-light-border dark:bg-dark-border" />
             </View>
 
-            <Text className="text-light-muted dark:text-dark-muted text-xs font-plex-medium">
-              {otherNotes.length}
-            </Text>
-          </View>
-        )}
-
-        {/* قائمة التأملات */}
-        {otherNotes.length > 0 ? (
-          <View className="gap-3">
-            {otherNotes.map((note) => (
-              <NoteCard key={note.id} note={note} />
-            ))}
+            <FlatList
+              data={otherNotes}
+              keyExtractor={(item) => item.id}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
+              renderItem={({ item }) => <NoteCard note={item} />}
+            />
           </View>
         ) : (
           !heroNote && (
-            <View className="mt-10 p-6 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border items-center">
+            <View className="mx-4 mt-10 p-6 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border items-center">
               <Text className="text-light-text dark:text-dark-text font-plex-semibold text-base mb-1">
                 لا توجد تأملات بعد
               </Text>

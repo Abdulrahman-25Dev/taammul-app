@@ -44,7 +44,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "تأمل",
+          title: "مكتبتي",
           tabBarIcon: ({ color, focused }) => (
             <View
               style={{

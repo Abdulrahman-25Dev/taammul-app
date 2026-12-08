@@ -1,6 +1,5 @@
 import { View, Text, TouchableOpacity } from "react-native";
-import { router } from "expo-router";
-import { TagChip } from "./TagChip";
+// import { router } from "expo-router";
 import { NoteWithTags } from "../types";
 
 type NoteCardProps = {
@@ -16,40 +15,50 @@ export const NoteCard = ({ note, onPress }: NoteCardProps) => {
     }
 
     // router.push({
-      // pathname: "/note/[id]",
+    //   pathname: "/note/[id]",
     //   params: { id: note.id },
     // });
   };
 
   return (
     <TouchableOpacity
-      activeOpacity={0.78}
+      activeOpacity={0.8}
       onPress={handlePress}
-      className="bg-light-surface/75 dark:bg-dark-surface/60 border border-light-border/70 dark:border-dark-border/70 rounded-2xl px-4 py-4"
+      className="w-48 min-h-[140px] bg-light-surface/80 dark:bg-dark-surface/70 border border-brand-gold/25 dark:border-brand-gold/20 rounded-2xl p-4 justify-between"
     >
-      {/* سطر علوي خفيف يظهر مرجع الآية إذا كانت مرتبطة بآية */}
-      {(note.surahName || note.ayahNumber) && (
-        <Text className="text-brand-gold-deep dark:text-brand-gold/85 text-xs font-plex-medium mb-1.5">
-          {note.surahName}
-          {note.surahName && note.ayahNumber ? " · " : ""}
-          {note.ayahNumber}
+      <View>
+        {(note.surahName || note.ayahNumber) && (
+          <Text
+            numberOfLines={1}
+            className="text-brand-gold-deep dark:text-brand-gold text-xs font-plex-semibold mb-2"
+          >
+            {note.surahName}
+            {note.surahName && note.ayahNumber ? " · " : ""}
+            {note.ayahNumber}
+          </Text>
+        )}
+
+        <Text
+          numberOfLines={3}
+          className="text-light-text/90 dark:text-dark-text/90 text-xs font-plex leading-5"
+        >
+          {note.text}
         </Text>
-      )}
+      </View>
 
-      {/* نص التأمل */}
-      <Text
-        numberOfLines={3}
-        className="text-light-text/90 dark:text-dark-text/90 text-[15px] font-plex leading-7 mb-3"
-      >
-        {note.text}
-      </Text>
-
-      {/* الوسوم */}
       {note.tags.length > 0 && (
-        <View className="flex-row flex-wrap items-center gap-2 pt-2 border-t border-light-border/50 dark:border-dark-border/50">
-          {note.tags.map((tag) => (
-            <TagChip key={tag.id} tag={tag.name} />
-          ))}
+        <View className="flex-row items-center gap-1.5 mt-3 pt-2 border-t border-light-border/40 dark:border-dark-border/40">
+          <Text
+            numberOfLines={1}
+            className="text-brand-gold-deep/85 dark:text-brand-gold/85 text-[11px] font-plex-medium"
+          >
+            #{note.tags[0].name}
+          </Text>
+          {note.tags.length > 1 && (
+            <Text className="text-light-muted dark:text-dark-muted text-[10px] font-plex">
+              +{note.tags.length - 1}
+            </Text>
+          )}
         </View>
       )}
     </TouchableOpacity>

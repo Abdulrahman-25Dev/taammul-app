@@ -4,8 +4,10 @@ import { TagChip } from "./TagChip";
 import { NoteWithTags } from "../types";
 
 export const HeroCard = ({ note }: { note: NoteWithTags }) => {
+  const sourceText = note.ayahText || note.hadithText;
+
   return (
-    <View className="bg-light-surface/90 dark:bg-dark-surface/85 border border-brand-gold/25 dark:border-brand-gold/20 rounded-3xl px-6 py-7 mx-1 mt-2">
+    <View className="mx-1 mt-2 overflow-hidden rounded-3xl border border-brand-gold-deep/30 bg-white/70 px-6 py-7 dark:border-brand-gold/30 dark:bg-dark-surface/65">
       {/* الترويسة العلوية: علامة تدبر خفيفة ومرجع الآية */}
       <View className="flex-row items-center justify-between mb-5">
         <View className="flex-row items-center gap-2">
@@ -25,15 +27,17 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
       </View>
 
       {/* نص الآية بخط المصحف ومساحة نفس مريحة */}
-      {Boolean(note.ayahText) && (
-        <Text className="text-light-text dark:text-brand-gold text-3xl text-center font-quran leading-[58px] mb-5">
-          {note.ayahText}
-        </Text>
-      )}
-
-      {/* فاصل ذهبي خفيف جداً يربط الآية بالتأمل */}
-      {Boolean(note.ayahText) && (
-        <View className="w-12 h-[1.5px] bg-brand-gold/40 rounded-full mb-4" />
+      {Boolean(sourceText) && (
+        <View className="mb-5 border-b border-brand-gold/15 pb-5">
+          <Text className="text-center font-quran text-3xl leading-[58px] text-light-text dark:text-brand-gold">
+            {sourceText}
+          </Text>
+          {note.hadithSource ? (
+            <Text className="mt-2 text-center font-plex text-xs text-light-muted dark:text-dark-muted">
+              {note.hadithSource}
+            </Text>
+          ) : null}
+        </View>
       )}
 
       {/* نص التأمل */}
@@ -42,7 +46,7 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
       </Text>
 
       {/* التذييل: الوسوم وأزرار التفاعل */}
-      <View className="flex-row items-center justify-between pt-4 border-t border-light-border/60 dark:border-dark-border/70">
+      <View className="flex-row items-center justify-between border-t border-brand-gold/15 pt-4">
         <View className="flex-row flex-wrap items-center gap-2 flex-1">
           {note.tags.map((tag) => (
             <TagChip key={tag.id} tag={tag.name} />

@@ -70,6 +70,7 @@ export default function TabsLayout() {
         name="Add"
         options={{
           title: "",
+          tabBarStyle: { display: "none" },
           tabBarButton: (props) => (
             <TouchableOpacity
               activeOpacity={0.82}

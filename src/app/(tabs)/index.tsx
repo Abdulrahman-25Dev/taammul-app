@@ -32,15 +32,24 @@ export default function Index() {
       className="flex-1 bg-light-bg dark:bg-dark-bg"
       edges={["top"]}
     >
+      <View
+        pointerEvents="none"
+        className="absolute -top-10 -right-14 h-56 w-56 rounded-full bg-brand-gold opacity-10"
+      />
+      <View
+        pointerEvents="none"
+        className="absolute bottom-16 -left-16 h-64 w-64 rounded-full bg-brand-gold-deep opacity-10"
+      />
+
       {/* الهيدر: عنوان تأمل يمين وأيقونة الحساب يسار */}
-      <View className="flex-row items-center justify-between px-5 pt-3 pb-4 border-b border-light-border/70 dark:border-dark-border/60">
+      <View className="flex-row items-center justify-between px-5 pb-6 pt-6">
         <Text className="text-brand-gold-deep dark:text-brand-gold text-3xl font-plex-bold tracking-tight">
           تأمل
         </Text>
 
         <TouchableOpacity
           activeOpacity={0.8}
-          className="w-10 h-10 rounded-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border items-center justify-center"
+          className="h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-brand-gold-deep/25 bg-white/60 dark:border-brand-gold/25 dark:bg-dark-surface/60"
         >
           <User color={isDark ? "#F5F8F4" : "#1F2A1A"} size={20} />
         </TouchableOpacity>
@@ -49,7 +58,7 @@ export default function Index() {
       {/* المحتوى القابل للتمرير */}
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingTop: 14, paddingBottom: 120 }}
+        contentContainerStyle={{ paddingTop: 8, paddingBottom: 120 }}
         showsVerticalScrollIndicator={false}
       >
         {/* البطاقة المميزة */}
@@ -77,7 +86,7 @@ export default function Index() {
 
             <FlatList
               data={otherNotes}
-              keyExtractor={(item) => item.id}
+              keyExtractor={(item, index) => `${item.id || "note"}-${index}`}
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
@@ -86,7 +95,7 @@ export default function Index() {
           </View>
         ) : (
           !heroNote && (
-            <View className="mx-4 mt-10 p-6 rounded-2xl bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border items-center">
+            <View className="mx-4 mt-10 items-center overflow-hidden rounded-2xl border border-brand-gold-deep/25 bg-white/60 p-6 dark:border-brand-gold/25 dark:bg-dark-surface/55">
               <Text className="text-light-text dark:text-dark-text font-plex-semibold text-base mb-1">
                 لا توجد تأملات بعد
               </Text>

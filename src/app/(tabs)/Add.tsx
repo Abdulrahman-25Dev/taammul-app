@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
+  Pressable,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
@@ -16,37 +17,11 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { X, Check, ChevronDown, Plus } from "lucide-react-native";
 import { useNotesStore } from "../../store/useNotesStore";
+import { getAllSurahs, getAyahText } from "../../services/quranService";
 
-// قائمة سور القرآن الأساسية للاختيار السريع
-const QURAN_SURAHS = [
-  "الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس",
-  "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه",
-  "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم",
-  "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر",
-  "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق",
-  "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة",
-  "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج",
-  "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس",
-  "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد",
-  "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات",
-  "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر",
-  "المسد", "الإخلاص", "الفلق", "الناس"
-];
+const SURAHS = getAllSurahs();
 
 type NoteType = "ayah" | "hadith" | "reflection";
-
-function getAutoAyahText(surahName: string, ayahNumber: string): string {
-  if (!surahName || !ayahNumber.trim()) return "";
-
-  if (surahName === "البقرة" && ayahNumber.trim() === "152") {
-    return "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ";
-  }
-  if (surahName === "الرعد" && ayahNumber.trim() === "28") {
-    return "الَّذِينَ آمَنُوا وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ اللَّهِ ۗ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ";
-  }
-
-  return `[نص الآية الكريمة ${ayahNumber.trim()} من سورة ${surahName}]`;
-}
 
 export default function AddScreen() {
   const colorScheme = useColorScheme();
@@ -59,43 +34,57 @@ export default function AddScreen() {
   const [text, setText] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [newTagInput, setNewTagInput] = useState("");
-  const [isAddingTag, setIsAddingTag] = useState(false);
+  const [tagModalVisible, setTagModalVisible] = useState(false);
 
   // حقول خاصة بالآية
   const [surahName, setSurahName] = useState("");
+  const [selectedSurahNumber, setSelectedSurahNumber] = useState<number | null>(
+    null,
+  );
   const [ayahNumber, setAyahNumber] = useState("");
-  const [customAyahText, setCustomAyahText] = useState<string | null>(null);
   const [surahModalVisible, setSurahModalVisible] = useState(false);
 
   // حقول خاصة بالحديث
   const [hadithText, setHadithText] = useState("");
   const [hadithSource, setHadithSource] = useState("");
 
-  const autoAyahText = useMemo(
-    () => (type === "ayah" ? getAutoAyahText(surahName, ayahNumber) : ""),
-    [type, surahName, ayahNumber]
+  const selectedSurah = SURAHS.find(
+    (surah) => surah.surahNumber === selectedSurahNumber,
   );
+  const parsedAyahNumber = ayahNumber.trim() ? Number(ayahNumber.trim()) : NaN;
+  const isAyahNumberInRange =
+    Number.isInteger(parsedAyahNumber) &&
+    !!selectedSurah &&
+    parsedAyahNumber >= 1 &&
+    parsedAyahNumber <= selectedSurah.ayahCount;
+  const resolvedAyahText =
+    type === "ayah" && selectedSurahNumber !== null && isAyahNumberInRange
+      ? getAyahText(selectedSurahNumber, parsedAyahNumber)
+      : null;
 
-  const ayahText = customAyahText ?? autoAyahText;
-
-  const handleSelectSurah = (selected: string) => {
-    setSurahName(selected);
-    setCustomAyahText(null);
+  const handleSelectSurah = (selected: (typeof SURAHS)[number]) => {
+    if (selected.surahNumber !== selectedSurahNumber) {
+      setAyahNumber("");
+    }
+    setSelectedSurahNumber(selected.surahNumber);
+    setSurahName(selected.surahName);
     setSurahModalVisible(false);
   };
 
   const handleChangeAyahNumber = (value: string) => {
     setAyahNumber(value);
-    setCustomAyahText(null);
   };
 
   const handleAddTag = () => {
-    const trimmed = newTagInput.trim().replace(/^#/, "");
+    const trimmed = newTagInput.trim().replace(/^#/, "").trim();
     if (trimmed && !tags.includes(trimmed)) {
       setTags((prev) => [...prev, trimmed]);
       setNewTagInput("");
-      setIsAddingTag(false);
     }
+  };
+
+  const handleAddSuggestedTag = (tag: string) => {
+    setTags((prev) => (prev.includes(tag) ? prev : [...prev, tag]));
   };
 
   const handleRemoveTag = (indexToRemove: number) => {
@@ -118,19 +107,19 @@ export default function AddScreen() {
         text: text.trim(),
         surahName: type === "ayah" ? surahName : undefined,
         ayahNumber: type === "ayah" ? Number(ayahNumber) : undefined,
-        ayahText: type === "ayah" ? ayahText : undefined,
+        ayahText: type === "ayah" ? (resolvedAyahText ?? "") : undefined,
         hadithText: type === "hadith" ? hadithText.trim() : undefined,
         hadithSource: type === "hadith" ? hadithSource.trim() : undefined,
         tags: tags.map((t, idx) => ({ id: `t-${idx}-${Date.now()}`, name: t })),
         id: "",
         createdAt: 0,
-        updatedAt: 0
+        updatedAt: 0,
       });
 
       setText("");
       setSurahName("");
+      setSelectedSurahNumber(null);
       setAyahNumber("");
-      setCustomAyahText(null);
       setHadithText("");
       setHadithSource("");
       setTags([]);
@@ -143,23 +132,38 @@ export default function AddScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-light-bg dark:bg-dark-bg" edges={["top"]}>
+    <SafeAreaView
+      className="flex-1 bg-light-bg dark:bg-dark-bg"
+      edges={["top"]}
+    >
+      <View
+        pointerEvents="none"
+        className="absolute -top-12 -right-14 h-56 w-56 rounded-full bg-brand-gold opacity-10"
+      />
+      <View
+        pointerEvents="none"
+        className="absolute bottom-16 -left-16 h-64 w-64 rounded-full bg-brand-gold-deep opacity-10"
+      />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1"
       >
         {/* شريط علوي (الهيدر) */}
-        <View className="flex-row items-center justify-between px-5 py-3 border-b border-light-border/70 dark:border-dark-border/60">
+        <View className="mx-4 mt-2 flex-row items-center justify-between overflow-hidden rounded-2xl border border-brand-gold-deep/25 bg-light-surface/65 px-5 py-3 dark:border-brand-gold/25 dark:bg-dark-surface/60">
           <TouchableOpacity
             onPress={() => router.back()}
             activeOpacity={0.7}
             className="flex-row items-center gap-1 py-1"
           >
             <X size={18} color={isDark ? "#A3B39C" : "#556B4E"} />
-            <Text className="text-light-muted dark:text-dark-muted font-plex text-sm">إلغاء</Text>
+            <Text className="text-light-muted dark:text-dark-muted font-plex text-sm">
+              إلغاء
+            </Text>
           </TouchableOpacity>
 
-          <Text className="text-light-text dark:text-dark-text font-plex-bold text-lg">تأمل جديد</Text>
+          <Text className="text-light-text dark:text-dark-text font-plex-bold text-lg">
+            تأمل جديد
+          </Text>
 
           <TouchableOpacity
             onPress={handleSave}
@@ -178,7 +182,7 @@ export default function AddScreen() {
           keyboardShouldPersistTaps="handled"
         >
           {/* مبدّل نوع الفائدة (Pills) */}
-          <View className="flex-row bg-light-surface/60 dark:bg-dark-surface/50 p-1.5 rounded-2xl mb-6 border border-light-border/40 dark:border-dark-border/40">
+          <View className="mb-6 flex-row overflow-hidden rounded-2xl border border-brand-gold-deep/25 bg-light-surface/65 p-1.5 dark:border-brand-gold/25 dark:bg-dark-surface/60">
             <TouchableOpacity
               onPress={() => setType("ayah")}
               activeOpacity={0.8}
@@ -188,7 +192,9 @@ export default function AddScreen() {
             >
               <Text
                 className={`font-plex-semibold text-sm ${
-                  type === "ayah" ? "text-[#12220D]" : "text-light-muted dark:text-dark-muted"
+                  type === "ayah"
+                    ? "text-[#12220D]"
+                    : "text-light-muted dark:text-dark-muted"
                 }`}
               >
                 آية
@@ -204,7 +210,9 @@ export default function AddScreen() {
             >
               <Text
                 className={`font-plex-semibold text-sm ${
-                  type === "hadith" ? "text-[#12220D]" : "text-light-muted dark:text-dark-muted"
+                  type === "hadith"
+                    ? "text-[#12220D]"
+                    : "text-light-muted dark:text-dark-muted"
                 }`}
               >
                 حديث
@@ -215,12 +223,16 @@ export default function AddScreen() {
               onPress={() => setType("reflection")}
               activeOpacity={0.8}
               className={`flex-1 py-2.5 rounded-xl items-center ${
-                type === "reflection" ? "bg-brand-gold-deep dark:bg-brand-gold" : ""
+                type === "reflection"
+                  ? "bg-brand-gold-deep dark:bg-brand-gold"
+                  : ""
               }`}
             >
               <Text
                 className={`font-plex-semibold text-sm ${
-                  type === "reflection" ? "text-[#12220D]" : "text-light-muted dark:text-dark-muted"
+                  type === "reflection"
+                    ? "text-[#12220D]"
+                    : "text-light-muted dark:text-dark-muted"
                 }`}
               >
                 خاطرة
@@ -230,80 +242,106 @@ export default function AddScreen() {
 
           {/* حقول الآية */}
           {type === "ayah" && (
-            <View className="mb-5">
+            <View className="mb-5 overflow-hidden rounded-2xl border border-brand-gold-deep/25 bg-light-surface/65 p-3.5 dark:border-brand-gold/25 dark:bg-dark-surface/55">
               <Text className="text-light-text dark:text-dark-text text-sm font-plex-semibold mb-2.5">
                 مرجع الآية
               </Text>
               <View className="flex-row gap-3 mb-3.5">
                 <View className="flex-1">
-                  <Text className="text-light-muted dark:text-dark-muted text-xs font-plex mb-1.5">السورة</Text>
+                  <Text className="text-light-muted dark:text-dark-muted text-xs font-plex mb-1.5">
+                    السورة
+                  </Text>
                   <TouchableOpacity
                     onPress={() => setSurahModalVisible(true)}
                     activeOpacity={0.8}
-                    className="bg-light-surface dark:bg-dark-surface border border-light-border/60 dark:border-dark-border/60 rounded-xl px-3.5 py-3 flex-row items-center justify-between"
+                    className="flex-row items-center justify-between overflow-hidden rounded-xl border border-brand-gold-deep/20 bg-white/40 px-3.5 py-3 dark:border-brand-gold/20 dark:bg-[#1B2E10]/40"
                   >
                     <Text className="text-light-text dark:text-dark-text font-plex-medium text-sm">
-                      {surahName || "اختر السورة"}
+                      {selectedSurah
+                        ? `${selectedSurah.surahNumber}. ${selectedSurah.surahName}`
+                        : "اختر السورة"}
                     </Text>
-                    <ChevronDown size={16} color={isDark ? "#A3B39C" : "#556B4E"} />
+                    <ChevronDown
+                      size={16}
+                      color={isDark ? "#A3B39C" : "#556B4E"}
+                    />
                   </TouchableOpacity>
                 </View>
 
                 <View className="w-28">
-                  <Text className="text-light-muted dark:text-dark-muted text-xs font-plex mb-1.5">رقم الآية</Text>
+                  <Text className="text-light-muted dark:text-dark-muted text-xs font-plex mb-1.5">
+                    رقم الآية
+                  </Text>
                   <TextInput
                     value={ayahNumber}
                     onChangeText={handleChangeAyahNumber}
                     keyboardType="number-pad"
                     placeholder="152"
                     placeholderTextColor="#6B7863"
-                    className="bg-light-surface dark:bg-dark-surface border border-light-border/60 dark:border-dark-border/60 rounded-xl px-3.5 py-3 text-light-text dark:text-dark-text font-plex-medium text-sm text-center"
+                    className="rounded-xl border border-brand-gold-deep/20 bg-white/40 px-3.5 py-3 text-center font-plex-medium text-sm text-light-text dark:border-brand-gold/20 dark:bg-[#1B2E10]/40 dark:text-dark-text"
                   />
                 </View>
               </View>
 
-              {/* حقل نص الآية المعروض تلقائياً */}
-              {surahName && ayahNumber.trim() ? (
-                <View className="bg-light-surface/40 dark:bg-dark-surface/30 border border-brand-gold/25 rounded-2xl p-4 mb-2">
-                  <Text className="text-brand-gold-deep dark:text-brand-gold text-[11px] font-plex-medium mb-1.5 text-right">
-                    نص الآية الكريمة (تلقائي):
+              {resolvedAyahText ? (
+                <View className="mb-2 overflow-hidden rounded-2xl border border-brand-gold-deep/25 bg-white/45 p-4 dark:border-brand-gold/25 dark:bg-[#1B2E10]/45">
+                  <Text className="text-brand-gold-deep dark:text-brand-gold text-[11px] font-plex-medium mb-1.5">
+                    نص الآية الكريمة:
                   </Text>
-                  <TextInput
-                    value={ayahText}
-                    onChangeText={(val) => setCustomAyahText(val)}
-                    multiline
-                    className="text-brand-gold-deep dark:text-brand-gold font-amiri text-lg leading-8 text-center py-1"
-                  />
-                  <Text className="text-light-muted/60 dark:text-dark-muted/60 text-[10px] font-plex text-center mt-2">
+                  <Text
+                    className="text-brand-gold-deep dark:text-brand-gold text-lg leading-8 text-center"
+                    style={{
+                      fontFamily: "AmiriQuran-Regular",
+                      writingDirection: "rtl",
+                    }}
+                  >
+                    {resolvedAyahText}
+                  </Text>
+                  <Text
+                    className="text-light-muted/60 dark:text-dark-muted/60 text-[10px] font-plex text-center mt-2"
+                    style={{ writingDirection: "rtl" }}
+                  >
                     {surahName} : {ayahNumber.trim()}
                   </Text>
                 </View>
+              ) : ayahNumber.trim() && selectedSurah ? (
+                <Text className="mb-2 text-right text-xs font-plex text-light-muted dark:text-dark-muted">
+                  عدد آيات السورة: {selectedSurah.ayahCount}
+                </Text>
               ) : null}
             </View>
           )}
 
           {/* حقول الحديث */}
           {type === "hadith" && (
-            <View className="mb-5">
-              <Text className="text-light-text dark:text-dark-text text-sm font-plex-semibold mb-2.5">نص الحديث</Text>
-              <TextInput
-                value={hadithText}
-                onChangeText={setHadithText}
-                multiline
-                numberOfLines={3}
-                placeholder="اكتب نص الحديث الشريف هنا..."
-                placeholderTextColor="#6B7863"
-                className="bg-light-surface dark:bg-dark-surface border border-light-border/60 dark:border-dark-border/60 rounded-xl p-3.5 text-light-text dark:text-dark-text font-plex text-sm text-right leading-6 mb-3 min-h-[80px]"
-              />
+            <View className="mb-5 overflow-hidden rounded-2xl border border-brand-gold-deep/25 bg-light-surface/65 p-3.5 dark:border-brand-gold/25 dark:bg-dark-surface/55">
+              <Text className="text-light-text dark:text-dark-text text-sm font-plex-semibold mb-2.5">
+                نص الحديث
+              </Text>
+              <View className="mb-3 min-h-[80px] overflow-hidden rounded-xl border border-brand-gold-deep/20 bg-white/40 p-3.5 dark:border-brand-gold/20 dark:bg-[#1B2E10]/40">
+                <TextInput
+                  value={hadithText}
+                  onChangeText={setHadithText}
+                  multiline
+                  numberOfLines={3}
+                  placeholder="اكتب نص الحديث الشريف هنا..."
+                  placeholderTextColor="#6B7863"
+                  className="min-h-[80px] font-plex text-sm leading-6 text-right text-light-text dark:text-dark-text"
+                />
+              </View>
 
-              <Text className="text-light-muted dark:text-dark-muted text-xs font-plex mb-1.5">المصدر / التخريج (اختياري)</Text>
-              <TextInput
-                value={hadithSource}
-                onChangeText={setHadithSource}
-                placeholder="مثال: صحيح البخاري، رواه مسلم"
-                placeholderTextColor="#6B7863"
-                className="bg-light-surface dark:bg-dark-surface border border-light-border/60 dark:border-dark-border/60 rounded-xl px-3.5 py-3 text-light-text dark:text-dark-text font-plex text-sm text-right"
-              />
+              <Text className="text-light-muted dark:text-dark-muted text-xs font-plex mb-1.5">
+                المصدر / التخريج (اختياري)
+              </Text>
+              <View className="overflow-hidden rounded-xl border border-brand-gold-deep/20 bg-white/40 dark:border-brand-gold/20 dark:bg-[#1B2E10]/40">
+                <TextInput
+                  value={hadithSource}
+                  onChangeText={setHadithSource}
+                  placeholder="مثال: صحيح البخاري، رواه مسلم"
+                  placeholderTextColor="#6B7863"
+                  className="px-3.5 py-3 font-plex text-sm text-right text-light-text dark:text-dark-text"
+                />
+              </View>
             </View>
           )}
 
@@ -312,7 +350,7 @@ export default function AddScreen() {
             <Text className="text-light-text dark:text-dark-text text-sm font-plex-semibold mb-2.5">
               نص التأمل / الفائدة
             </Text>
-            <View className="bg-light-surface dark:bg-dark-surface border border-light-border/60 dark:border-dark-border/60 rounded-2xl p-4 min-h-[160px] justify-between">
+            <View className="min-h-[160px] justify-between overflow-hidden rounded-2xl border border-brand-gold-deep/25 bg-light-surface/65 p-4 dark:border-brand-gold/25 dark:bg-dark-surface/55">
               <TextInput
                 value={text}
                 onChangeText={setText}
@@ -323,7 +361,7 @@ export default function AddScreen() {
                 className="text-light-text dark:text-dark-text font-plex text-sm text-right leading-6 min-h-[110px]"
                 textAlignVertical="top"
               />
-              <Text className="text-light-muted/70 dark:text-dark-muted/70 text-xs font-plex text-left mt-2">
+              <Text className="text-light-muted/70 dark:text-dark-muted/70 text-xs font-plex mt-2">
                 {text.length} / 500
               </Text>
             </View>
@@ -340,45 +378,120 @@ export default function AddScreen() {
                   key={idx}
                   onPress={() => handleRemoveTag(idx)}
                   activeOpacity={0.7}
-                  className="bg-brand-gold-deep/15 dark:bg-brand-gold/10 border border-brand-gold-deep/30 dark:border-brand-gold/30 rounded-full px-3 py-1.5 flex-row items-center gap-1"
+                  className="flex-row items-center gap-1 rounded-full border border-brand-gold-deep/30 bg-brand-gold-deep/15 px-3 py-1.5 dark:border-brand-gold/30 dark:bg-brand-gold/15"
                 >
-                  <Text className="text-brand-gold-deep dark:text-brand-gold text-xs font-plex-medium">#{tag}</Text>
+                  <Text className="text-brand-gold-deep dark:text-brand-gold text-xs font-plex-medium">
+                    #{tag}
+                  </Text>
                   <X size={12} color={isDark ? "#D6AF5E" : "#8A6D3B"} />
                 </TouchableOpacity>
               ))}
 
-              {isAddingTag ? (
-                <View className="flex-row items-center bg-light-surface dark:bg-dark-surface border border-brand-gold/30 rounded-full pl-2 pr-3 py-1 gap-1.5">
-                  <TextInput
-                    value={newTagInput}
-                    onChangeText={setNewTagInput}
-                    autoFocus
-                    placeholder="وسم جديد"
-                    placeholderTextColor="#6B7863"
-                    onSubmitEditing={handleAddTag}
-                    className="text-light-text dark:text-dark-text font-plex text-xs min-w-[70px] text-right py-0.5"
-                  />
-                  <TouchableOpacity onPress={handleAddTag}>
-                    <Check size={14} color={isDark ? "#D6AF5E" : "#8A6D3B"} />
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => setIsAddingTag(false)}>
-                    <X size={14} color="#6B7863" />
-                  </TouchableOpacity>
-                </View>
-              ) : (
-                <TouchableOpacity
-                  onPress={() => setIsAddingTag(true)}
-                  activeOpacity={0.8}
-                  className="border border-dashed border-light-muted/60 dark:border-dark-muted/50 rounded-full px-3.5 py-1.5 flex-row items-center gap-1"
-                >
-                  <Plus size={13} color={isDark ? "#A3B39C" : "#556B4E"} />
-                  <Text className="text-light-muted dark:text-dark-muted text-xs font-plex-medium">إضافة وسم</Text>
-                </TouchableOpacity>
-              )}
+              <TouchableOpacity
+                onPress={() => setTagModalVisible(true)}
+                activeOpacity={0.8}
+                className="flex-row items-center gap-1 rounded-full border border-dashed border-light-muted/60 px-3.5 py-1.5 dark:border-dark-muted/50"
+              >
+                <Plus size={13} color={isDark ? "#A3B39C" : "#556B4E"} />
+                <Text className="text-light-muted dark:text-dark-muted text-xs font-plex-medium">
+                  إضافة وسم
+                </Text>
+              </TouchableOpacity>
             </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* مودال إضافة وسم */}
+      <Modal
+        visible={tagModalVisible}
+        animationType="fade"
+        transparent
+        onRequestClose={() => setTagModalVisible(false)}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          className="flex-1 justify-center bg-black/60 px-6"
+        >
+          <Pressable
+            onPress={() => setTagModalVisible(false)}
+            className="absolute inset-0"
+            accessibilityRole="button"
+            accessibilityLabel="إغلاق إضافة وسم"
+          />
+          <View className="rounded-3xl border border-brand-gold-deep/30 bg-light-bg p-5 dark:border-brand-gold/30 dark:bg-dark-bg">
+            <View className="mb-5 flex-row items-center justify-between">
+              <Text className="text-light-text dark:text-dark-text text-right font-plex-bold text-base">
+                إضافة وسم
+              </Text>
+              <TouchableOpacity
+                onPress={() => setTagModalVisible(false)}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="إغلاق"
+                className="rounded-full p-1"
+              >
+                <X size={20} color={isDark ? "#A3B39C" : "#556B4E"} />
+              </TouchableOpacity>
+            </View>
+
+            <View className="flex-row-reverse items-center gap-2">
+              <TouchableOpacity
+                onPress={handleAddTag}
+                activeOpacity={0.8}
+                className="rounded-xl bg-brand-gold-deep px-4 py-3 dark:bg-brand-gold"
+              >
+                <Text className="font-plex-bold text-sm text-[#12220D]">
+                  إضافة
+                </Text>
+              </TouchableOpacity>
+              <View className="flex-1 overflow-hidden rounded-xl border border-brand-gold-deep/25 bg-light-surface/65 dark:border-brand-gold/25 dark:bg-dark-surface/60">
+                <TextInput
+                  value={newTagInput}
+                  onChangeText={setNewTagInput}
+                  autoFocus
+                  placeholder="اكتب اسم الوسم..."
+                  placeholderTextColor="#6B7863"
+                  returnKeyType="done"
+                  onSubmitEditing={handleAddTag}
+                  className="px-3.5 py-3 text-right font-plex text-sm text-light-text dark:text-dark-text"
+                />
+              </View>
+            </View>
+
+            <Text className="mb-2 mt-5 font-plex-semibold text-sm text-light-text dark:text-dark-text">
+              اقتراحات سريعة:
+            </Text>
+            <View className="flex-row flex-wrap justify-start gap-2">
+              {["السكينة", "الذكر", "الصبر", "الدعاء", "الشكر"].map((tag) => {
+                const isSelected = tags.includes(tag);
+                return (
+                  <TouchableOpacity
+                    key={tag}
+                    onPress={() => handleAddSuggestedTag(tag)}
+                    activeOpacity={0.8}
+                    className={`flex-row items-center rounded-full border px-3 py-1.5 ${
+                      isSelected
+                        ? "border-brand-gold-deep bg-brand-gold-deep dark:border-brand-gold dark:bg-brand-gold"
+                        : "border-brand-gold-deep/30 bg-brand-gold-deep/15 dark:border-brand-gold/30 dark:bg-brand-gold/15"
+                    }`}
+                  >
+                    <Text
+                      className={`font-plex-medium text-xs ${
+                        isSelected
+                          ? "text-[#12220D]"
+                          : "text-brand-gold-deep dark:text-brand-gold"
+                      }`}
+                    >
+                      {tag}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
 
       {/* مودال اختيار السورة */}
       <Modal
@@ -387,25 +500,31 @@ export default function AddScreen() {
         transparent={true}
         onRequestClose={() => setSurahModalVisible(false)}
       >
-        <View className="flex-1 justify-end bg-black/50">
-          <View className="bg-light-bg dark:bg-dark-bg rounded-t-3xl h-[65%] px-5 pt-4 pb-6">
+        <View className="flex-1 justify-end bg-black/60">
+          <View className="h-[65%] overflow-hidden rounded-t-3xl border-t border-brand-gold-deep/25 bg-light-surface/90 px-5 pb-6 pt-4 dark:border-brand-gold/25 dark:bg-dark-surface/90">
             <View className="flex-row items-center justify-between pb-3 mb-3 border-b border-light-border dark:border-dark-border">
-              <Text className="text-light-text dark:text-dark-text font-plex-bold text-base">اختر السورة</Text>
+              <Text className="text-light-text dark:text-dark-text font-plex-bold text-base">
+                اختر السورة
+              </Text>
               <TouchableOpacity onPress={() => setSurahModalVisible(false)}>
-                <Text className="text-brand-gold-deep dark:text-brand-gold font-plex-semibold text-sm">إغلاق</Text>
+                <Text className="text-brand-gold-deep dark:text-brand-gold font-plex-semibold text-sm">
+                  إغلاق
+                </Text>
               </TouchableOpacity>
             </View>
 
             <FlatList
-              data={QURAN_SURAHS}
-              keyExtractor={(item) => item}
+              data={SURAHS}
+              keyExtractor={(item) => String(item.surahNumber)}
               showsVerticalScrollIndicator={false}
               renderItem={({ item }) => (
                 <TouchableOpacity
                   onPress={() => handleSelectSurah(item)}
                   className="py-3.5 border-b border-light-border/40 dark:border-dark-border/30"
                 >
-                  <Text className="text-light-text dark:text-dark-text font-plex text-sm"> سورة {item}</Text>
+                  <Text className="text-light-text dark:text-dark-text font-plex text-sm">
+                    {item.surahNumber}. {item.surahName}
+                  </Text>
                 </TouchableOpacity>
               )}
             />

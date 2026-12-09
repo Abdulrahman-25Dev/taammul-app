@@ -24,7 +24,7 @@ export const NoteCard = ({ note, onPress }: NoteCardProps) => {
     <TouchableOpacity
       activeOpacity={0.8}
       onPress={handlePress}
-      className="w-48 min-h-[140px] bg-light-surface/80 dark:bg-dark-surface/70 border border-brand-gold/25 dark:border-brand-gold/20 rounded-2xl p-4 justify-between"
+      className="min-h-[140px] w-48 justify-between overflow-hidden rounded-2xl border border-light-border/50 bg-white/55 p-4 dark:border-brand-gold/20 dark:bg-dark-surface/45"
     >
       <View>
         {(note.surahName || note.ayahNumber) && (
@@ -40,14 +40,14 @@ export const NoteCard = ({ note, onPress }: NoteCardProps) => {
 
         <Text
           numberOfLines={3}
-          className="text-light-text/90 dark:text-dark-text/90 text-xs font-plex leading-5"
+          className="font-plex text-xs leading-5 text-light-text/90 dark:text-dark-text/90"
         >
           {note.text}
         </Text>
       </View>
 
       {note.tags.length > 0 && (
-        <View className="flex-row items-center gap-1.5 mt-3 pt-2 border-t border-light-border/40 dark:border-dark-border/40">
+        <View className="mt-3 flex-row items-center gap-1.5 border-t border-light-border/40 pt-2 dark:border-dark-border/40">
           <Text
             numberOfLines={1}
             className="text-brand-gold-deep/85 dark:text-brand-gold/85 text-[11px] font-plex-medium"

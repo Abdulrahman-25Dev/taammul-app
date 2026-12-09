@@ -3,12 +3,17 @@ export type Tag = {
   name: string;
 };
 
+export type NoteType = "ayah" | "hadith" | "reflection";
+
 export type Note = {
   id: string;
   text: string;
+  type?: NoteType;
   ayahText?: string;
   surahName?: string;
   ayahNumber?: number;
+  hadithText?: string;
+  hadithSource?: string;
   createdAt: number;
   updatedAt: number;
 };

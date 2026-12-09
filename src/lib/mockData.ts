@@ -34,4 +34,15 @@ export const MOCK_NOTES: NoteWithTags[] = [
     updatedAt: Date.now() - 2000,
     tags: [{ id: "t4", name: "الابتلاء" }],
   },
+  {
+    id: "4",
+    ayahText: "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
+    surahName: "الرعد",
+    ayahNumber: 28,
+    text: "الابتلاء أحياناً ليس عقوبة بقدر ما هو تربية تصفّي ما علق بالقلب وتفتح باب الرضا والصبر الجميل.",
+    createdAt: Date.now() - 2000,
+    updatedAt: Date.now() - 2000,
+    tags: [{ id: "t4", name: "الابتلاء" }],
+  },
+
 ];

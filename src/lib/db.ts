@@ -22,17 +22,32 @@ export const resetToMockNotes = (): NoteWithTags[] => {
 
 export const getNotes = (): NoteWithTags[] => {
   const notesString = storage.getString(NOTES_KEY);
-  return notesString ? JSON.parse(notesString) : [];
+  if (!notesString) return [];
+
+  try {
+    const notes: unknown = JSON.parse(notesString);
+    if (Array.isArray(notes)) return notes as NoteWithTags[];
+
+    console.error('Stored notes data is not an array.');
+  } catch (error) {
+    console.error('Failed to parse stored notes data.', error);
+  }
+
+  return [];
+};
+
+export const saveNotes = (notes: NoteWithTags[]) => {
+  storage.set(NOTES_KEY, JSON.stringify(notes));
 };
 
 export const addNote = (note: NoteWithTags) => {
   const currentNotes = getNotes();
   const updatedNotes = [note, ...currentNotes];
-  storage.set(NOTES_KEY, JSON.stringify(updatedNotes));
+  saveNotes(updatedNotes);
 };
 
 export const deleteNote = (id: string) => {
   const currentNotes = getNotes();
   const updatedNotes = currentNotes.filter((note) => note.id !== id);
-  storage.set(NOTES_KEY, JSON.stringify(updatedNotes));
+  saveNotes(updatedNotes);
 };

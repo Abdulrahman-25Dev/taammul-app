@@ -84,7 +84,9 @@ export default function AddScreen() {
   };
 
   const handleAddSuggestedTag = (tag: string) => {
-    setTags((prev) => (prev.includes(tag) ? prev : [...prev, tag]));
+    setTags((prev) =>
+      prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag],
+    );
   };
 
   const handleRemoveTag = (indexToRemove: number) => {
@@ -105,15 +107,13 @@ export default function AddScreen() {
     try {
       addNote({
         text: text.trim(),
+        type,
         surahName: type === "ayah" ? surahName : undefined,
         ayahNumber: type === "ayah" ? Number(ayahNumber) : undefined,
         ayahText: type === "ayah" ? (resolvedAyahText ?? "") : undefined,
         hadithText: type === "hadith" ? hadithText.trim() : undefined,
         hadithSource: type === "hadith" ? hadithSource.trim() : undefined,
         tags: tags.map((t, idx) => ({ id: `t-${idx}-${Date.now()}`, name: t })),
-        id: "",
-        createdAt: 0,
-        updatedAt: 0,
       });
 
       setText("");

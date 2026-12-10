@@ -7,6 +7,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { router } from "expo-router";
 import { BookOpen, Search as SearchIcon, X } from "lucide-react-native";
 import { useNotesStore } from "../../store/useNotesStore";
 import { NoteType, NoteWithTags } from "../../types";
@@ -148,8 +149,10 @@ const renderNote = (note: NoteWithTags, index: number) => {
     const date = formatNoteDate(note.createdAt);
 
     return (
-      <View
+      <TouchableOpacity
         key={`${note.id || "note"}-${index}`}
+        onPress={() => router.push({ pathname: "/note/[id]", params: { id: note.id } })}
+        activeOpacity={0.85}
         className="mb-3 overflow-hidden rounded-2xl border border-[#E6C27A]/20 bg-[#1B2E10]/65 p-4"
       >
         <View className="mb-3 flex-row items-center justify-between gap-3">
@@ -203,7 +206,7 @@ const renderNote = (note: NoteWithTags, index: number) => {
             <Text className="font-plex text-[10px] text-[#B8C6B3]">{date}</Text>
           ) : null}
         </View>
-      </View>
+      </TouchableOpacity>
     );
   };
 

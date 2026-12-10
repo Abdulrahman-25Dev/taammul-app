@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity } from "react-native";
-// import { router } from "expo-router";
+import { router } from "expo-router";
 import { NoteWithTags } from "../types";
 
 type NoteCardProps = {
@@ -14,10 +14,7 @@ export const NoteCard = ({ note, onPress }: NoteCardProps) => {
       return;
     }
 
-    // router.push({
-    //   pathname: "/note/[id]",
-    //   params: { id: note.id },
-    // });
+    router.push({ pathname: "/note/[id]", params: { id: note.id } });
   };
 
   return (

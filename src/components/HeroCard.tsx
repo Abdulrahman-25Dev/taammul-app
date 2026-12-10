@@ -1,4 +1,5 @@
 import { View, Text, TouchableOpacity } from "react-native";
+import { router } from "expo-router";
 import { Heart, Share2 } from "lucide-react-native";
 import { TagChip } from "./TagChip";
 import { NoteWithTags } from "../types";
@@ -7,7 +8,11 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
   const sourceText = note.ayahText || note.hadithText;
 
   return (
-    <View className="mx-1 mt-2 overflow-hidden rounded-3xl border border-brand-gold-deep/30 bg-white/70 px-6 py-7 dark:border-brand-gold/30 dark:bg-dark-surface/65">
+    <TouchableOpacity
+      onPress={() => router.push({ pathname: "/note/[id]", params: { id: note.id } })}
+      activeOpacity={0.9}
+      className="mx-1 mt-2 overflow-hidden rounded-3xl border border-brand-gold-deep/30 bg-white/70 px-6 py-7 dark:border-brand-gold/30 dark:bg-dark-surface/65"
+    >
       {/* الترويسة العلوية: علامة تدبر خفيفة ومرجع الآية */}
       <View className="flex-row items-center justify-between mb-5">
         <View className="flex-row items-center gap-2">
@@ -54,15 +59,25 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
         </View>
 
         <View className="flex-row items-center gap-4 ms-3">
-          <TouchableOpacity activeOpacity={0.7} className="p-1">
+          <TouchableOpacity
+            onPress={(event) => event.stopPropagation()}
+            activeOpacity={0.7}
+            className="p-1"
+            accessibilityLabel="إضافة إلى المفضلة"
+          >
             <Heart color="#B8C6B3" size={21} />
           </TouchableOpacity>
 
-          <TouchableOpacity activeOpacity={0.7} className="p-1">
+          <TouchableOpacity
+            onPress={(event) => event.stopPropagation()}
+            activeOpacity={0.7}
+            className="p-1"
+            accessibilityLabel="مشاركة التأمل"
+          >
             <Share2 color="#B8C6B3" size={21} />
           </TouchableOpacity>
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };

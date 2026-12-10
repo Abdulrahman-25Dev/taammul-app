@@ -9,7 +9,7 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   // تأكد من أسماء الخطوط لو غيرت اسمها في مجلد assets/fonts
-const [fontsLoaded, fontsError] = useFonts({
+const [fontsLoaded] = useFonts({
   "IBMPlexSansArabic-Regular": require("../../assets/fonts/IBMPlexSansArabic-Regular.ttf"),
   "IBMPlexSansArabic-Medium": require("../../assets/fonts/IBMPlexSansArabic-Medium.ttf"),
   "IBMPlexSansArabic-SemiBold": require("../../assets/fonts/IBMPlexSansArabic-SemiBold.ttf"),
@@ -36,6 +36,7 @@ const [fontsLoaded, fontsError] = useFonts({
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
+      <Stack.Screen name="note/[id]" options={{ headerShown: false }} />
     </Stack>
   );
 }

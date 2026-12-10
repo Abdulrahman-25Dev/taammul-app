@@ -76,8 +76,7 @@ export default function AddScreen() {
         (surah) =>
           normalizeSurahSearch(surah.surahName).includes(
             normalizedSurahSearch,
-          ) ||
-          String(surah.surahNumber).includes(normalizedSurahSearch),
+          ) || String(surah.surahNumber).includes(normalizedSurahSearch),
       )
     : SURAHS;
   const parsedAyahNumber = ayahNumber.trim() ? Number(ayahNumber.trim()) : NaN;
@@ -199,8 +198,14 @@ export default function AddScreen() {
             activeOpacity={0.8}
             className="bg-brand-gold-deep dark:bg-brand-gold px-4 py-2 rounded-xl flex-row items-center gap-1.5"
           >
-            <Check size={16} color="#12220D" strokeWidth={2.5} />
-            <Text className="text-[#12220D] font-plex-bold text-sm">حفظ</Text>
+            <Check
+              size={16}
+              color={isDark ? "#12220D" : "#F5F8F4"}
+              strokeWidth={2.5}
+            />
+            <Text className="text-[#F5F8F4] dark:text-[#12220D] font-plex-bold text-sm">
+              حفظ
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -223,7 +228,7 @@ export default function AddScreen() {
               <Text
                 className={`font-plex-semibold text-sm ${
                   type === "ayah"
-                    ? "text-[#12220D]"
+                    ? "text-[#F5F8F4] dark:text-[#12220D]"
                     : "text-light-muted dark:text-dark-muted"
                 }`}
               >
@@ -241,7 +246,7 @@ export default function AddScreen() {
               <Text
                 className={`font-plex-semibold text-sm ${
                   type === "hadith"
-                    ? "text-[#12220D]"
+                    ? "text-[#F5F8F4] dark:text-[#12220D]"
                     : "text-light-muted dark:text-dark-muted"
                 }`}
               >
@@ -261,7 +266,7 @@ export default function AddScreen() {
               <Text
                 className={`font-plex-semibold text-sm ${
                   type === "reflection"
-                    ? "text-[#12220D]"
+                    ? "text-[#F5F8F4] dark:text-[#12220D]"
                     : "text-light-muted dark:text-dark-muted"
                 }`}
               >
@@ -284,7 +289,7 @@ export default function AddScreen() {
                   <TouchableOpacity
                     onPress={() => setSurahModalVisible(true)}
                     activeOpacity={0.8}
-                    className="flex-row items-center justify-between overflow-hidden rounded-xl border border-brand-gold-deep/20 bg-white/40 px-3.5 py-3 dark:border-brand-gold/20 dark:bg-[#1B2E10]/40"
+                    className="flex-row items-center justify-between overflow-hidden rounded-xl border border-brand-gold-deep/20 bg-light-surface/75 px-3.5 py-3 dark:border-brand-gold/20 dark:bg-[#1B2E10]/40"
                   >
                     <Text className="text-light-text dark:text-dark-text font-plex-medium text-sm">
                       {selectedSurah
@@ -308,13 +313,13 @@ export default function AddScreen() {
                     keyboardType="number-pad"
                     placeholder="152"
                     placeholderTextColor="#6B7863"
-                    className="rounded-xl border border-brand-gold-deep/20 bg-white/40 px-3.5 py-3 text-center font-plex-medium text-sm text-light-text dark:border-brand-gold/20 dark:bg-[#1B2E10]/40 dark:text-dark-text"
+                    className="rounded-xl border border-brand-gold-deep/20 bg-light-surface/75 px-3.5 py-3 text-center font-plex-medium text-sm text-light-text dark:border-brand-gold/20 dark:bg-[#1B2E10]/40 dark:text-dark-text"
                   />
                 </View>
               </View>
 
               {resolvedAyahText ? (
-                <View className="mb-2 overflow-hidden rounded-2xl border border-brand-gold-deep/25 bg-white/45 p-4 dark:border-brand-gold/25 dark:bg-[#1B2E10]/45">
+                <View className="mb-2 overflow-hidden rounded-2xl border border-brand-gold-deep/25 bg-light-surface/75 p-4 dark:border-brand-gold/25 dark:bg-[#1B2E10]/45">
                   <Text className="text-brand-gold-deep dark:text-brand-gold text-[11px] font-plex-medium mb-1.5">
                     نص الآية الكريمة:
                   </Text>
@@ -348,7 +353,7 @@ export default function AddScreen() {
               <Text className="text-light-text dark:text-dark-text text-sm font-plex-semibold mb-2.5">
                 نص الحديث
               </Text>
-              <View className="mb-3 min-h-[80px] overflow-hidden rounded-xl border border-brand-gold-deep/20 bg-white/40 p-3.5 dark:border-brand-gold/20 dark:bg-[#1B2E10]/40">
+              <View className="mb-3 min-h-[80px] overflow-hidden rounded-xl border border-brand-gold-deep/20 bg-light-surface/75 p-3.5 dark:border-brand-gold/20 dark:bg-[#1B2E10]/40">
                 <TextInput
                   value={hadithText}
                   onChangeText={setHadithText}
@@ -363,7 +368,7 @@ export default function AddScreen() {
               <Text className="text-light-muted dark:text-dark-muted text-xs font-plex mb-1.5">
                 المصدر / التخريج (اختياري)
               </Text>
-              <View className="overflow-hidden rounded-xl border border-brand-gold-deep/20 bg-white/40 dark:border-brand-gold/20 dark:bg-[#1B2E10]/40">
+              <View className="overflow-hidden rounded-xl border border-brand-gold-deep/20 bg-light-surface/75 dark:border-brand-gold/20 dark:bg-[#1B2E10]/40">
                 <TextInput
                   value={hadithSource}
                   onChangeText={setHadithSource}
@@ -397,7 +402,7 @@ export default function AddScreen() {
                 textAlignVertical="top"
               />
               <Text className="text-light-muted/70 dark:text-dark-muted/70 text-xs font-plex mt-2">
-                500 / {text.length} 
+                500 / {text.length}
               </Text>
             </View>
           </View>
@@ -598,7 +603,7 @@ export default function AddScreen() {
                       </Text>
                     </View>
                     <Text className="font-plex-medium text-sm text-[#F5F0E3]">
-                       سورة {item.surahName}
+                      سورة {item.surahName}
                     </Text>
                   </View>
 

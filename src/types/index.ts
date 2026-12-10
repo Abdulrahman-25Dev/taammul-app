@@ -14,6 +14,7 @@ export type Note = {
   ayahNumber?: number;
   hadithText?: string;
   hadithSource?: string;
+  isFavorite?: boolean;
   createdAt: number;
   updatedAt: number;
 };

@@ -1,16 +1,17 @@
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Alert,
   FlatList,
   KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
+  Share,
   ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
   View,
+  useColorScheme,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
@@ -19,8 +20,10 @@ import {
   CalendarDays,
   Check,
   Clock3,
+  Heart,
   Pencil,
   Plus,
+  Share2,
   Trash2,
   X,
 } from "lucide-react-native";
@@ -66,12 +69,16 @@ function createTag(name: string): Tag {
 }
 
 export default function NoteDetailScreen() {
+  const isDark = useColorScheme() === "dark";
   const { id } = useLocalSearchParams<{ id: string }>();
   const notes = useNotesStore((state) => state.notes);
   const loadNotes = useNotesStore((state) => state.loadNotes);
   const updateNote = useNotesStore((state) => state.updateNote);
   const deleteNote = useNotesStore((state) => state.deleteNote);
+  const favoriteNoteIds = useNotesStore((state) => state.favoriteNoteIds);
+  const toggleFavorite = useNotesStore((state) => state.toggleFavorite);
   const note = notes.find((item) => item.id === id);
+  const isFavorite = favoriteNoteIds.includes(id);
 
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<NoteWithTags | null>(null);
@@ -79,6 +86,9 @@ export default function NoteDetailScreen() {
   const [tagModalVisible, setTagModalVisible] = useState(false);
   const [surahPickerVisible, setSurahPickerVisible] = useState(false);
   const [deleteAlertVisible, setDeleteAlertVisible] = useState(false);
+  const [validationAlertMessage, setValidationAlertMessage] = useState<
+    string | null
+  >(null);
   const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
@@ -117,6 +127,41 @@ export default function NoteDetailScreen() {
     setDeleteAlertVisible(true);
   };
 
+  const handleShare = async () => {
+    if (!note) return;
+    const noteType = getNoteType(note);
+    const reference =
+      noteType === "ayah"
+        ? [note.surahName, note.ayahNumber ? `الآية ${note.ayahNumber}` : ""]
+            .filter(Boolean)
+            .join(" - ")
+        : noteType === "hadith"
+          ? note.hadithSource?.trim()
+          : undefined;
+    const header =
+      noteType === "ayah"
+        ? `آية${reference ? ` - ${reference}` : ""}`
+        : noteType === "hadith"
+          ? `حديث${reference ? ` - ${reference}` : ""}`
+          : "خاطرة";
+    const quote = noteType === "ayah" ? note.ayahText : note.hadithText;
+    const message = [
+      header,
+      quote?.trim(),
+      note.text.trim(),
+      note.tags.map((tag) => `#${tag.name}`).join(" "),
+      "من تطبيق تأمل",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+
+    try {
+      await Share.share({ message });
+    } catch (error) {
+      console.error("Unable to share note.", error);
+    }
+  };
+
   const confirmDelete = () => {
     if (!note) return;
     deleteNote(note.id);
@@ -127,22 +172,21 @@ export default function NoteDetailScreen() {
   const handleSave = () => {
     if (!note || !draft) return;
     if (!draft.text.trim()) {
-      Alert.alert("تنبيه", "فضلاً اكتب نص التأمل أو الفائدة أولاً.");
+      setValidationAlertMessage("فضلاً اكتب نص التأمل أو الفائدة أولاً.");
       return;
     }
 
     let ayahText: string | undefined;
     if (draft.type === "ayah") {
       if (!selectedSurah || !Number.isInteger(parsedAyahNumber)) {
-        Alert.alert("تنبيه", "فضلاً اختر السورة وأدخل رقم الآية.");
+        setValidationAlertMessage("فضلاً اختر السورة وأدخل رقم الآية.");
         return;
       }
 
       ayahText =
         getAyahText(selectedSurah.surahNumber, parsedAyahNumber) ?? undefined;
       if (!ayahText) {
-        Alert.alert(
-          "تنبيه",
+        setValidationAlertMessage(
           `رقم الآية يجب أن يكون بين 1 و ${selectedSurah.ayahCount}.`,
         );
         return;
@@ -223,6 +267,39 @@ export default function NoteDetailScreen() {
   const noteType = getNoteType(displayedNote);
   const quote =
     noteType === "ayah" ? displayedNote.ayahText : displayedNote.hadithText;
+  const noteActions = (
+    <View className="mt-4 flex-row justify-end gap-2">
+      <TouchableOpacity
+        onPress={() => toggleFavorite(note.id)}
+        accessibilityRole="button"
+        accessibilityState={{ selected: isFavorite }}
+        accessibilityLabel={
+          isFavorite ? "إزالة من المفضلة" : "إضافة إلى المفضلة"
+        }
+        className={`min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border ${
+          isFavorite
+            ? "border-brand-gold/35 bg-brand-gold/10"
+            : "border-brand-gold-deep/15 bg-[#12220D]/5 dark:border-brand-gold/15 dark:bg-[#1B2E10]/50"
+        }`}
+        activeOpacity={0.75}
+      >
+        <Heart
+          size={19}
+          color={isFavorite ? "#E6C27A" : "#9C6D24"}
+          fill={isFavorite ? "#E6C27A" : "transparent"}
+        />
+      </TouchableOpacity>
+      <TouchableOpacity
+        onPress={() => void handleShare()}
+        accessibilityRole="button"
+        accessibilityLabel="مشاركة التأمل"
+        className="min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-brand-gold-deep/15 bg-[#12220D]/5 dark:border-brand-gold/15 dark:bg-[#1B2E10]/50"
+        activeOpacity={0.75}
+      >
+        <Share2 size={18} color="#9C6D24" />
+      </TouchableOpacity>
+    </View>
+  );
 
   return (
     <SafeAreaView
@@ -258,18 +335,18 @@ export default function NoteDetailScreen() {
             <TouchableOpacity
               onPress={cancelEditing}
               accessibilityLabel="إلغاء التعديل"
-              className="rounded-xl p-2"
+              className="min-h-[40px] min-w-[40px] items-center justify-center rounded-xl"
               activeOpacity={0.75}
             >
               <X size={20} color="#9C6D24" />
             </TouchableOpacity>
           ) : (
-            <View className="flex-row items-center gap-1">
+            <View className="flex-row items-center gap-0.5">
               <TouchableOpacity
                 onPress={startEditing}
                 accessibilityRole="button"
                 accessibilityLabel="تعديل"
-                className="rounded-xl p-2"
+                className="min-h-[40px] min-w-[40px] items-center justify-center rounded-xl"
                 activeOpacity={0.75}
               >
                 <Pencil size={18} color="#9C6D24" />
@@ -278,7 +355,7 @@ export default function NoteDetailScreen() {
                 onPress={handleDelete}
                 accessibilityRole="button"
                 accessibilityLabel="حذف"
-                className="rounded-xl p-2"
+                className="min-h-[40px] min-w-[40px] items-center justify-center rounded-xl"
                 activeOpacity={0.75}
               >
                 <Trash2 size={19} color="#B85842" />
@@ -317,7 +394,7 @@ export default function NoteDetailScreen() {
                     <Text
                       className={`font-plex-semibold text-sm ${
                         draft.type === type
-                          ? "text-[#12220D]"
+                          ? "text-[#F5F8F4] dark:text-[#12220D]"
                           : "text-light-muted dark:text-dark-muted"
                       }`}
                     >
@@ -335,7 +412,7 @@ export default function NoteDetailScreen() {
                   <View className="flex-row gap-3">
                     <TouchableOpacity
                       onPress={() => setSurahPickerVisible(true)}
-                      className="flex-1 flex-row-reverse items-center justify-between rounded-xl border border-brand-gold-deep/20 bg-white/40 px-3.5 py-3 dark:border-brand-gold/20 dark:bg-[#1B2E10]/40"
+                      className="flex-1 flex-row-reverse items-center justify-between rounded-xl border border-brand-gold-deep/20 bg-light-surface/75 px-3.5 py-3 dark:border-brand-gold/20 dark:bg-[#1B2E10]/40"
                       activeOpacity={0.8}
                     >
                       <Text className="font-plex-medium text-sm text-light-text dark:text-dark-text">
@@ -360,7 +437,7 @@ export default function NoteDetailScreen() {
                       keyboardType="number-pad"
                       placeholder="رقم الآية"
                       placeholderTextColor="#6B7863"
-                      className="w-28 rounded-xl border border-brand-gold-deep/20 bg-white/40 px-3 py-3 text-center font-plex text-sm text-light-text dark:border-brand-gold/20 dark:bg-[#1B2E10]/40 dark:text-dark-text"
+                      className="w-28 rounded-xl border border-brand-gold-deep/20 bg-light-surface/75 px-3 py-3 text-center font-plex text-sm text-light-text dark:border-brand-gold/20 dark:bg-[#1B2E10]/40 dark:text-dark-text"
                     />
                   </View>
                   {resolvedAyahText || draft.ayahText ? (
@@ -387,7 +464,7 @@ export default function NoteDetailScreen() {
                     multiline
                     placeholder="اكتب نص الحديث..."
                     placeholderTextColor="#6B7863"
-                    className="mb-4 min-h-24 rounded-xl border border-brand-gold-deep/20 bg-white/40 p-3 font-plex text-sm leading-6 text-right text-light-text dark:border-brand-gold/20 dark:bg-[#1B2E10]/40 dark:text-dark-text"
+                    className="mb-4 min-h-24 rounded-xl border border-brand-gold-deep/20 bg-light-surface/75 p-3 font-plex text-sm leading-6 text-right text-light-text dark:border-brand-gold/20 dark:bg-[#1B2E10]/40 dark:text-dark-text"
                     textAlignVertical="top"
                     style={{ writingDirection: "rtl" }}
                   />
@@ -401,7 +478,7 @@ export default function NoteDetailScreen() {
                     }
                     placeholder="أدخل مصدر الحديث"
                     placeholderTextColor="#6B7863"
-                    className="rounded-xl border border-brand-gold-deep/20 bg-white/40 px-3 py-3 font-plex text-sm text-right text-light-text dark:border-brand-gold/20 dark:bg-[#1B2E10]/40 dark:text-dark-text"
+                    className="rounded-xl border border-brand-gold-deep/20 bg-light-surface/75 px-3 py-3 font-plex text-sm text-right text-light-text dark:border-brand-gold/20 dark:bg-[#1B2E10]/40 dark:text-dark-text"
                     style={{ writingDirection: "rtl" }}
                   />
                 </View>
@@ -479,8 +556,8 @@ export default function NoteDetailScreen() {
                   className="flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-brand-gold-deep py-3 dark:bg-brand-gold"
                   activeOpacity={0.8}
                 >
-                  <Check size={17} color="#12220D" />
-                  <Text className="font-plex-bold text-sm text-[#12220D]">
+                  <Check size={17} color={isDark ? "#12220D" : "#F5F8F4"} />
+                  <Text className="font-plex-bold text-sm text-[#F5F8F4] dark:text-[#12220D]">
                     حفظ التعديلات
                   </Text>
                 </TouchableOpacity>
@@ -514,6 +591,7 @@ export default function NoteDetailScreen() {
                       {note.hadithSource}
                     </Text>
                   ) : null}
+                  {noteActions}
                 </View>
               ) : null}
 
@@ -524,6 +602,7 @@ export default function NoteDetailScreen() {
                 <Text className="font-plex text-base leading-8 text-light-text dark:text-dark-text">
                   {note.text}
                 </Text>
+                {!quote ? noteActions : null}
               </View>
 
               {note.tags.length > 0 ? (
@@ -729,6 +808,15 @@ export default function NoteDetailScreen() {
         variant="destructive"
         onCancel={() => setDeleteAlertVisible(false)}
         onConfirm={confirmDelete}
+      />
+      <CustomAlert
+        visible={validationAlertMessage !== null}
+        title="تنبيه"
+        message={validationAlertMessage ?? ""}
+        confirmText="حسناً"
+        cancelText=""
+        onCancel={() => setValidationAlertMessage(null)}
+        onConfirm={() => setValidationAlertMessage(null)}
       />
     </SafeAreaView>
   );

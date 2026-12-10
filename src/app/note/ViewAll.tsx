@@ -83,7 +83,7 @@ function NoteListCard({
       onPress={() => router.push(`/note/${note.id}`)}
       accessibilityRole="button"
       accessibilityLabel={`فتح ${TYPE_LABELS[note.type ?? "reflection"]}`}
-      className="mb-3.5 overflow-hidden rounded-2xl border border-light-border/80 bg-white/80 px-4 py-4 dark:border-[#E6C27A]/15 dark:bg-[#1B2E10]/90"
+      className="mb-3.5 overflow-hidden rounded-2xl border border-light-border/80 bg-light-surface/85 px-4 py-4 dark:border-[#E6C27A]/15 dark:bg-[#1B2E10]/90"
     >
       <View className="mb-3 flex-row items-center justify-between gap-3">
         <View className="rounded-full bg-brand-gold-deep/10 px-3 py-1 dark:bg-[#E6C27A]/15">
@@ -273,7 +273,7 @@ export default function ViewAll() {
                 className={`rounded-full border px-4 py-2 ${
                   active
                     ? "border-[#E6C27A] bg-[#E6C27A]"
-                    : "border-light-border bg-white/60 dark:border-white/10 dark:bg-[#1B2E10]/80"
+                    : "border-light-border bg-light-surface/75 dark:border-white/10 dark:bg-[#1B2E10]/80"
                 }`}
               >
                 <Text

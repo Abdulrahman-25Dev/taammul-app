@@ -5,6 +5,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  useColorScheme,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -50,6 +51,7 @@ function formatNoteDate(timestamp: number): string {
 }
 
 export default function Search() {
+  const isDark = useColorScheme() === "dark";
   const notes = useNotesStore((state) => state.notes);
   const loadNotes = useNotesStore((state) => state.loadNotes);
 
@@ -158,17 +160,17 @@ export default function Search() {
           router.push({ pathname: "/note/[id]", params: { id: note.id } })
         }
         activeOpacity={0.85}
-        className="mb-3 overflow-hidden rounded-2xl border border-[#E6C27A]/20 bg-[#1B2E10]/65 p-4"
+        className="mb-3 overflow-hidden rounded-2xl border border-light-border bg-light-surface/85 p-4 dark:border-[#E6C27A]/20 dark:bg-[#1B2E10]/65"
       >
         <View className="mb-3 flex-row items-center justify-between gap-3">
-          <View className="rounded-full border border-[#E6C27A]/30 bg-[#E6C27A]/10 px-2.5 py-1">
-            <Text className="font-plex-medium text-[11px] text-[#E6C27A]">
+          <View className="rounded-full border border-light-accent/30 bg-light-accent-soft/60 px-2.5 py-1 dark:border-[#E6C27A]/30 dark:bg-[#E6C27A]/10">
+            <Text className="font-plex-medium text-[11px] text-light-accent dark:text-[#E6C27A]">
               {TYPE_LABELS[type]}
             </Text>
           </View>
           <Text
             numberOfLines={1}
-            className="flex-1 text-right font-plex-medium text-xs text-[#B8C6B3]"
+            className="flex-1 text-right font-plex-medium text-xs text-light-muted dark:text-[#B8C6B3]"
           >
             {reference}
           </Text>
@@ -177,7 +179,7 @@ export default function Search() {
         {quote ? (
           <Text
             numberOfLines={3}
-            className="mb-2 text-center font-quran text-xl leading-9 text-[#E6C27A]"
+            className={`mb-2 text-center text-xl leading-9 text-light-accent dark:text-[#E6C27A] ${type === "ayah" ? "font-quran" : "font-plex"}`}
             style={{ writingDirection: "rtl" }}
           >
             {quote}
@@ -186,27 +188,29 @@ export default function Search() {
 
         <Text
           numberOfLines={2}
-          className="text-center font-plex text-sm leading-6 text-[#F5F8F4]"
+          className="text-center font-plex text-sm leading-6 text-light-text dark:text-[#F5F8F4]"
           style={{ writingDirection: "rtl" }}
         >
           {note.text}
         </Text>
 
-        <View className="mt-3 flex-row flex-wrap items-center justify-between gap-2 border-t border-[#E6C27A]/15 pt-3">
+        <View className="mt-3 flex-row flex-wrap items-center justify-between gap-2 border-t border-light-border/70 pt-3 dark:border-[#E6C27A]/15">
           <View className="flex-1 flex-row flex-wrap items-center gap-1.5">
             {note.tags.map((tag, tagIndex) => (
               <View
                 key={`${note.id || index}-${tag.id || tag.name}-${tagIndex}`}
-                className="rounded-full border border-[#E6C27A]/25 bg-[#E6C27A]/10 px-2 py-0.5"
+                className="rounded-full border border-light-accent/25 bg-light-accent-soft/50 px-2 py-0.5 dark:border-[#E6C27A]/25 dark:bg-[#E6C27A]/10"
               >
-                <Text className="font-plex-medium text-[10px] text-[#E6C27A]">
+                <Text className="font-plex-medium text-[10px] text-light-accent dark:text-[#E6C27A]">
                   #{tag.name}
                 </Text>
               </View>
             ))}
           </View>
           {date ? (
-            <Text className="font-plex text-[10px] text-[#B8C6B3]">{date}</Text>
+            <Text className="font-plex text-[10px] text-light-muted dark:text-[#B8C6B3]">
+              {date}
+            </Text>
           ) : null}
         </View>
       </TouchableOpacity>
@@ -214,14 +218,17 @@ export default function Search() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#12220D]" edges={["top"]}>
+    <SafeAreaView
+      className="flex-1 bg-light-bg dark:bg-[#12220D]"
+      edges={["top"]}
+    >
       <View
         pointerEvents="none"
-        className="absolute -right-14 -top-10 h-56 w-56 rounded-full bg-[#E6C27A] opacity-[0.07]"
+        className="absolute -right-14 -top-10 h-56 w-56 rounded-full bg-light-accent opacity-[0.07] dark:bg-[#E6C27A]"
       />
       <View
         pointerEvents="none"
-        className="absolute bottom-16 -left-16 h-64 w-64 rounded-full bg-[#E6C27A] opacity-[0.05]"
+        className="absolute bottom-16 -left-16 h-64 w-64 rounded-full bg-light-accent opacity-[0.05] dark:bg-[#E6C27A]"
       />
 
       <ScrollView
@@ -234,18 +241,18 @@ export default function Search() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <Text className="mb-5 font-plex-bold text-2xl text-[#F5F8F4]">
+        <Text className="mb-5 font-plex-bold text-2xl text-light-text dark:text-[#F5F8F4]">
           البحث والاستكشاف
         </Text>
 
-        <View className="mb-4 flex-row items-center overflow-hidden rounded-2xl border border-[#E6C27A]/25 bg-[#1B2E10]/70 px-3.5">
-          <SearchIcon size={19} color="#E6C27A" />
+        <View className="mb-4 flex-row items-center overflow-hidden rounded-2xl border border-light-border bg-light-surface/85 px-3.5 dark:border-[#E6C27A]/25 dark:bg-[#1B2E10]/70">
+          <SearchIcon size={19} color={isDark ? "#E6C27A" : "#7C5618"} />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder="ابحث في تأملاتك، آية، حديث، أو وسم..."
-            placeholderTextColor="#B8C6B3"
-            className="min-h-12 flex-1 px-3 text-right font-plex text-sm text-[#F5F8F4]"
+            placeholderTextColor={isDark ? "#B8C6B3" : "#3A4F31"}
+            className="min-h-12 flex-1 px-3 text-right font-plex text-sm text-light-text dark:text-[#F5F8F4]"
             returnKeyType="search"
             accessibilityLabel="البحث في التأملات"
           />
@@ -257,7 +264,7 @@ export default function Search() {
               accessibilityRole="button"
               accessibilityLabel="مسح البحث والفلاتر"
             >
-              <X size={18} color="#E6C27A" />
+              <X size={18} color={isDark ? "#E6C27A" : "#7C5618"} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -277,13 +284,15 @@ export default function Search() {
                 activeOpacity={0.8}
                 className={`rounded-full border px-4 py-2 ${
                   isSelected
-                    ? "border-[#E6C27A] bg-[#E6C27A]"
-                    : "border-[#E6C27A]/25 bg-[#1B2E10]/55"
+                    ? "border-light-accent bg-light-accent-soft dark:border-[#E6C27A] dark:bg-[#E6C27A]"
+                    : "border-light-border bg-light-surface-alt dark:border-[#E6C27A]/25 dark:bg-[#1B2E10]/55"
                 }`}
               >
                 <Text
                   className={`font-plex-semibold text-xs ${
-                    isSelected ? "text-[#12220D]" : "text-[#B8C6B3]"
+                    isSelected
+                      ? "text-light-text dark:text-[#12220D]"
+                      : "text-light-muted dark:text-[#B8C6B3]"
                   }`}
                 >
                   {filter.label}
@@ -299,10 +308,10 @@ export default function Search() {
               <TouchableOpacity
                 onPress={() => setSelectedTag(null)}
                 activeOpacity={0.8}
-                className="flex-row items-center gap-1 rounded-full border border-[#E6C27A]/30 bg-[#1B2E10]/65 px-3 py-1.5"
+                className="flex-row items-center gap-1 rounded-full border border-light-accent/30 bg-light-accent-soft/60 px-3 py-1.5 dark:border-[#E6C27A]/30 dark:bg-[#1B2E10]/65"
               >
-                <X size={12} color="#E6C27A" />
-                <Text className="font-plex-medium text-xs text-[#E6C27A]">
+                <X size={12} color={isDark ? "#E6C27A" : "#7C5618"} />
+                <Text className="font-plex-medium text-xs text-light-accent dark:text-[#E6C27A]">
                   #{selectedTag}
                 </Text>
               </TouchableOpacity>
@@ -311,10 +320,10 @@ export default function Search() {
               <TouchableOpacity
                 onPress={() => setSelectedSurah(null)}
                 activeOpacity={0.8}
-                className="flex-row items-center gap-1 rounded-full border border-[#E6C27A]/30 bg-[#1B2E10]/65 px-3 py-1.5"
+                className="flex-row items-center gap-1 rounded-full border border-light-accent/30 bg-light-accent-soft/60 px-3 py-1.5 dark:border-[#E6C27A]/30 dark:bg-[#1B2E10]/65"
               >
-                <X size={12} color="#E6C27A" />
-                <Text className="font-plex-medium text-xs text-[#E6C27A]">
+                <X size={12} color={isDark ? "#E6C27A" : "#7C5618"} />
+                <Text className="font-plex-medium text-xs text-light-accent dark:text-[#E6C27A]">
                   {selectedSurah}
                 </Text>
               </TouchableOpacity>
@@ -325,12 +334,12 @@ export default function Search() {
         {showDiscovery ? (
           <View className="mb-6">
             <View className="mb-3 flex-row items-center justify-between">
-              <Text className="text-right font-plex-semibold text-sm text-[#F5F8F4]">
+              <Text className="text-right font-plex-semibold text-sm text-light-text dark:text-[#F5F8F4]">
                 الوسوم الأكثر استخداماً
               </Text>
               {selectedTag ? (
                 <TouchableOpacity onPress={() => setSelectedTag(null)}>
-                  <Text className="font-plex text-xs text-[#E6C27A]">
+                  <Text className="font-plex text-xs text-light-accent dark:text-[#E6C27A]">
                     إلغاء التحديد
                   </Text>
                 </TouchableOpacity>
@@ -346,13 +355,15 @@ export default function Search() {
                     activeOpacity={0.8}
                     className={`rounded-full border px-3 py-1.5 ${
                       isSelected
-                        ? "border-[#E6C27A] bg-[#E6C27A]"
-                        : "border-[#E6C27A]/30 bg-[#1B2E10]/60"
+                        ? "border-light-accent bg-light-accent-soft dark:border-[#E6C27A] dark:bg-[#E6C27A]"
+                        : "border-light-border bg-light-surface-alt dark:border-[#E6C27A]/30 dark:bg-[#1B2E10]/60"
                     }`}
                   >
                     <Text
                       className={`font-plex-medium text-xs ${
-                        isSelected ? "text-[#12220D]" : "text-[#E6C27A]"
+                        isSelected
+                          ? "text-light-text dark:text-[#12220D]"
+                          : "text-light-accent dark:text-[#E6C27A]"
                       }`}
                     >
                       #{tag}
@@ -364,7 +375,7 @@ export default function Search() {
 
             {surahStats.length > 0 ? (
               <View className="mt-6">
-                <Text className="mb-3 font-plex-semibold text-sm text-[#F5F8F4]">
+                <Text className="mb-3 font-plex-semibold text-sm text-light-text dark:text-[#F5F8F4]">
                   سور تأملت فيها
                 </Text>
                 <ScrollView
@@ -383,26 +394,38 @@ export default function Search() {
                         activeOpacity={0.8}
                         className={`min-w-28 rounded-2xl border px-3.5 py-3 ${
                           isSelected
-                            ? "border-[#E6C27A] bg-[#E6C27A]"
-                            : "border-[#E6C27A]/20 bg-[#1B2E10]/65"
+                            ? "border-light-accent bg-light-accent-soft dark:border-[#E6C27A] dark:bg-[#E6C27A]"
+                            : "border-light-border bg-light-surface-alt dark:border-[#E6C27A]/20 dark:bg-[#1B2E10]/65"
                         }`}
                       >
                         <View className="mb-1.5 flex-row items-center justify-end gap-1.5">
                           <Text
                             className={`font-plex-semibold text-xs ${
-                              isSelected ? "text-[#12220D]" : "text-[#F5F8F4]"
+                              isSelected
+                                ? "text-light-text dark:text-[#12220D]"
+                                : "text-light-text dark:text-[#F5F8F4]"
                             }`}
                           >
                             {surahName}
                           </Text>
                           <BookOpen
                             size={13}
-                            color={isSelected ? "#12220D" : "#E6C27A"}
+                            color={
+                              isSelected
+                                ? isDark
+                                  ? "#12220D"
+                                  : "#12230B"
+                                : isDark
+                                  ? "#E6C27A"
+                                  : "#7C5618"
+                            }
                           />
                         </View>
                         <Text
                           className={`text-right font-plex text-[10px] ${
-                            isSelected ? "text-[#12220D]/75" : "text-[#B8C6B3]"
+                            isSelected
+                              ? "text-light-text/75 dark:text-[#12220D]/75"
+                              : "text-light-muted dark:text-[#B8C6B3]"
                           }`}
                         >
                           {count} تأمل
@@ -417,10 +440,10 @@ export default function Search() {
         ) : null}
 
         <View className="mb-3 flex-row items-center justify-between">
-          <Text className="font-plex-semibold text-base text-[#F5F8F4]">
+          <Text className="font-plex-semibold text-base text-light-text dark:text-[#F5F8F4]">
             {isFiltering ? "نتائج البحث" : "تأملات حديثة"}
           </Text>
-          <Text className="font-plex text-xs text-[#B8C6B3]">
+          <Text className="font-plex text-xs text-light-muted dark:text-[#B8C6B3]">
             {filteredNotes.length}
           </Text>
         </View>
@@ -428,11 +451,11 @@ export default function Search() {
         {filteredNotes.length > 0 ? (
           filteredNotes.map((note, index) => renderNote(note, index))
         ) : (
-          <View className="mt-2 items-center rounded-2xl border border-[#E6C27A]/20 bg-[#1B2E10]/60 px-5 py-8">
-            <Text className="mb-2 text-center font-plex-semibold text-base text-[#F5F8F4]">
+          <View className="mt-2 items-center rounded-2xl border border-light-border bg-light-surface/85 px-5 py-8 dark:border-[#E6C27A]/20 dark:bg-[#1B2E10]/60">
+            <Text className="mb-2 text-center font-plex-semibold text-base text-light-text dark:text-[#F5F8F4]">
               لا توجد تأملات مطابقة
             </Text>
-            <Text className="mb-5 text-center font-plex text-sm leading-6 text-[#B8C6B3]">
+            <Text className="mb-5 text-center font-plex text-sm leading-6 text-light-muted dark:text-[#B8C6B3]">
               جرّب كلمات أو فلاتر مختلفة، أو اعرض جميع تأملاتك.
             </Text>
             <TouchableOpacity

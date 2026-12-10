@@ -54,7 +54,7 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
         router.push({ pathname: "/note/[id]", params: { id: note.id } })
       }
       activeOpacity={0.9}
-      className="mx-1 mt-2 overflow-hidden rounded-3xl border border-brand-gold-deep/30 bg-white/70 px-6 py-7 dark:border-brand-gold/30 dark:bg-dark-surface/65"
+      className="mx-1 mt-2 overflow-hidden rounded-3xl border border-brand-gold-deep/30 bg-light-surface/80 px-6 py-7 dark:border-brand-gold/30 dark:bg-dark-surface/65"
     >
       {/* الترويسة العلوية: علامة تدبر خفيفة ومرجع الآية */}
       <View className="flex-row items-center justify-between mb-5">
@@ -84,7 +84,7 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
           <Text
             numberOfLines={3}
             ellipsizeMode="tail"
-            className="text-center font-quran text-2xl leading-[40px] text-light-text dark:text-brand-gold"
+            className={`text-center text-2xl leading-[40px] text-light-text dark:text-brand-gold ${noteType === "ayah" ? "font-quran" : "font-plex"}`}
           >
             {sourceText}
           </Text>
@@ -113,14 +113,18 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
           ))}
         </View>
 
-        <View className="flex-row items-center gap-4 ms-3">
+        <View className="ms-3 flex-row items-center gap-2">
           <TouchableOpacity
             onPress={(event) => {
               event.stopPropagation();
               toggleFavorite(note.id);
             }}
-            activeOpacity={0.7}
-            className="p-1"
+            activeOpacity={0.75}
+            className={`min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border ${
+              isFavorite
+                ? "border-brand-gold/35 bg-brand-gold/10"
+                : "border-brand-gold-deep/15 bg-[#12220D]/5 dark:border-brand-gold/15 dark:bg-[#1B2E10]/50"
+            }`}
             accessibilityRole="button"
             accessibilityState={{ selected: isFavorite }}
             accessibilityLabel={
@@ -128,20 +132,20 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
             }
           >
             <Heart
-              color={isFavorite ? "#E6C27A" : "#B8C6B3"}
+              color={isFavorite ? "#E6C27A" : "#9C6D24"}
               fill={isFavorite ? "#E6C27A" : "transparent"}
-              size={21}
+              size={19}
             />
           </TouchableOpacity>
 
           <TouchableOpacity
             onPress={handleShare}
-            activeOpacity={0.7}
-            className="p-1"
+            activeOpacity={0.75}
+            className="min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-brand-gold-deep/15 bg-[#12220D]/5 dark:border-brand-gold/15 dark:bg-[#1B2E10]/50"
             accessibilityRole="button"
             accessibilityLabel="مشاركة التأمل"
           >
-            <Share2 color="#B8C6B3" size={21} />
+            <Share2 color="#9C6D24" size={18} />
           </TouchableOpacity>
         </View>
       </View>

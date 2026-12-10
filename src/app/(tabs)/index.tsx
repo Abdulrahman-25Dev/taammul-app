@@ -54,8 +54,11 @@ export default function Index() {
         </Text>
 
         <TouchableOpacity
+          onPress={() => router.push("/Settings")}
           activeOpacity={0.8}
-          className="h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-brand-gold-deep/25 bg-white/60 dark:border-brand-gold/25 dark:bg-dark-surface/60"
+          accessibilityRole="button"
+          accessibilityLabel="البروفايل والإعدادات"
+          className="h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-brand-gold-deep/25 bg-light-surface/75 dark:border-brand-gold/25 dark:bg-dark-surface/60"
         >
           <User color={isDark ? "#F5F8F4" : "#1F2A1A"} size={20} />
         </TouchableOpacity>
@@ -102,7 +105,7 @@ export default function Index() {
                   activeOpacity={0.8}
                   onPress={() => router.navigate("/note/ViewAll")}
                   accessibilityRole="button"
-                  className="h-[140px] w-[140px] items-center justify-center rounded-2xl border border-light-border/50 bg-white/55 dark:border-brand-gold/20 dark:bg-dark-surface/45"
+                  className="h-[140px] w-[140px] items-center justify-center rounded-2xl border border-light-border/50 bg-light-surface/75 dark:border-brand-gold/20 dark:bg-dark-surface/45"
                 >
                   <Text className="text-brand-gold-deep dark:text-brand-gold text-sm font-plex-semibold">
                     عرض الكل
@@ -113,7 +116,7 @@ export default function Index() {
           </View>
         ) : (
           !heroNote && (
-            <View className="mx-4 mt-10 items-center overflow-hidden rounded-2xl border border-brand-gold-deep/25 bg-white/60 p-6 dark:border-brand-gold/25 dark:bg-dark-surface/55">
+            <View className="mx-4 mt-10 items-center overflow-hidden rounded-2xl border border-brand-gold-deep/25 bg-light-surface/75 p-6 dark:border-brand-gold/25 dark:bg-dark-surface/55">
               <Text className="text-light-text dark:text-dark-text font-plex-semibold text-base mb-1">
                 لا توجد تأملات بعد
               </Text>

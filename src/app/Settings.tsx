@@ -1,0 +1,375 @@
+import { useEffect, useState } from "react";
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  Share,
+  Switch,
+  Text,
+  TextInput,
+  View,
+  useColorScheme,
+} from "react-native";
+import { router } from "expo-router";
+import {
+  ArrowRight,
+  Bell,
+  BookOpen,
+  Cloud,
+  Feather,
+  Info,
+  Moon,
+  Pencil,
+  Sun,
+  UserRound,
+} from "lucide-react-native";
+import { useNotesStore } from "../store/useNotesStore";
+import { useSettingsStore, type AppTheme } from "../store/useSettingsStore";
+import type { NoteType } from "../types";
+
+const THEME_OPTIONS = [
+  { value: "dark", label: "داكن", Icon: Moon },
+  { value: "light", label: "فاتح", Icon: Sun },
+  { value: "system", label: "النظام", Icon: Cloud },
+] as const satisfies readonly {
+  value: AppTheme;
+  label: string;
+  Icon: typeof Moon;
+}[];
+
+function getNoteType(note: {
+  type?: NoteType;
+  ayahText?: string;
+  surahName?: string;
+  ayahNumber?: number;
+  hadithText?: string;
+  hadithSource?: string;
+}): NoteType {
+  if (note.type) return note.type;
+  if (note.ayahText || note.surahName || note.ayahNumber) return "ayah";
+  if (note.hadithText || note.hadithSource) return "hadith";
+  return "reflection";
+}
+
+export default function SettingsScreen() {
+  const isDark = useColorScheme() === "dark";
+  const notes = useNotesStore((state) => state.notes);
+  const loadNotes = useNotesStore((state) => state.loadNotes);
+  const theme = useSettingsStore((state) => state.theme);
+  const setTheme = useSettingsStore((state) => state.setTheme);
+  const displayName = useSettingsStore((state) => state.displayName);
+  const setDisplayName = useSettingsStore((state) => state.setDisplayName);
+  const dailyReminderEnabled = useSettingsStore(
+    (state) => state.dailyReminderEnabled,
+  );
+  const setDailyReminderEnabled = useSettingsStore(
+    (state) => state.setDailyReminderEnabled,
+  );
+  const [nameModalVisible, setNameModalVisible] = useState(false);
+  const [nameDraft, setNameDraft] = useState(displayName);
+
+  useEffect(() => {
+    if (notes.length === 0) loadNotes();
+  }, [loadNotes, notes.length]);
+
+  const counts = notes.reduce(
+    (result, note) => {
+      result[getNoteType(note)] += 1;
+      return result;
+    },
+    { ayah: 0, hadith: 0, reflection: 0 },
+  );
+
+  const handleBackup = async () => {
+    try {
+      const message = JSON.stringify(notes, null, 2);
+      await Share.share({ message, title: "نسخة احتياطية من تأمل" });
+    } catch (error) {
+      console.error("Unable to share notes backup.", error);
+      Alert.alert("تعذر إنشاء النسخة الاحتياطية", "حاول مرة أخرى لاحقاً.");
+    }
+  };
+
+  const openNameEditor = () => {
+    setNameDraft(displayName);
+    setNameModalVisible(true);
+  };
+
+  const saveDisplayName = () => {
+    const nextName = nameDraft.trim();
+    if (!nextName) {
+      Alert.alert("اسم غير صالح", "اكتب اسماً قبل الحفظ.");
+      return;
+    }
+    setDisplayName(nextName);
+    setNameModalVisible(false);
+  };
+
+  return (
+    <View className="flex-1 bg-light-bg dark:bg-[#12220D]">
+      <View
+        pointerEvents="none"
+        className="absolute -right-14 -top-10 h-56 w-56 rounded-full bg-brand-gold opacity-[0.08]"
+      />
+      <View
+        pointerEvents="none"
+        className="absolute bottom-16 -left-16 h-64 w-64 rounded-full bg-brand-gold-deep opacity-[0.07]"
+      />
+      <View className="px-4 pt-[54px]">
+        <View className="mx-0 mt-2 flex-row items-center justify-between rounded-2xl border border-brand-gold-deep/25 bg-light-surface/70 px-4 py-3 dark:border-brand-gold/25 dark:bg-dark-surface/65">
+          <Pressable
+            onPress={() => router.back()}
+            accessibilityRole="button"
+            accessibilityLabel="رجوع"
+            className="rounded-xl p-2"
+          >
+            <ArrowRight size={20} color={isDark ? "#F8D299" : "#9C6D24"} />
+          </Pressable>
+          <Text className="font-plex-bold text-base text-light-text dark:text-dark-text">
+            البروفايل والإعدادات
+          </Text>
+          <View className="w-9" />
+        </View>
+      </View>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ paddingTop: 20, paddingBottom: 36 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="mx-4 mb-4 rounded-2xl border border-brand-gold/20 bg-light-surface/85 p-4 dark:bg-[#1B2E10]/75">
+          <View className="mb-4 flex-row items-center gap-3">
+            <View className="h-14 w-14 shrink-0 items-center justify-center rounded-full border border-brand-gold-deep/30 bg-light-surface-alt dark:border-brand-gold/30 dark:bg-[#12220D]/60">
+              <UserRound size={25} color={isDark ? "#E6C27A" : "#7C5618"} />
+            </View>
+            <View className="min-w-0 flex-1">
+              <Text
+                numberOfLines={1}
+                className="font-plex-semibold text-sm text-light-text dark:text-dark-text"
+              >
+                {displayName}
+              </Text>
+              <Text className="mt-1 font-plex text-xs text-light-muted dark:text-dark-muted">
+                البريد الإلكتروني
+              </Text>
+            </View>
+            <Pressable
+              onPress={openNameEditor}
+              accessibilityRole="button"
+              accessibilityLabel="تعديل الاسم"
+              className="shrink-0 flex-row-reverse items-center gap-1.5 rounded-lg px-2 py-2"
+            >
+              <Pencil size={14} color={isDark ? "#E6C27A" : "#7C5618"} />
+              <Text className="font-plex-medium text-xs text-light-accent dark:text-brand-gold">
+                تعديل
+              </Text>
+            </Pressable>
+          </View>
+          <View className="mb-4 h-px bg-light-border/70 dark:bg-brand-gold/15" />
+          <View className="mb-4 flex-row items-center gap-2">
+            <Cloud size={17} color={isDark ? "#E6C27A" : "#7C5618"} />
+            <Text className="font-plex-medium text-sm text-light-muted dark:text-dark-muted">
+              محفوظ محلياً على هذا الجهاز
+            </Text>
+          </View>
+          <Pressable
+            onPress={() => Alert.alert("المزامنة السحابية قادمة قريباً")}
+            accessibilityRole="button"
+            className="min-h-12 w-full flex-row items-center justify-center gap-2 rounded-xl bg-brand-gold-deep px-4 dark:bg-brand-gold"
+          >
+            <Cloud size={17} color={isDark ? "#12220D" : "#F5F8F4"} />
+            <Text className="text-center font-plex-semibold text-sm text-dark-text dark:text-[#12220D]">
+              تسجيل الدخول للمزامنة السحابية
+            </Text>
+          </Pressable>
+        </View>
+
+        <Modal
+          visible={nameModalVisible}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setNameModalVisible(false)}
+        >
+          <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            className="flex-1 justify-center bg-black/55 px-5"
+          >
+            <Pressable
+              onPress={() => setNameModalVisible(false)}
+              className="absolute inset-0"
+              accessibilityRole="button"
+              accessibilityLabel="إغلاق تعديل الاسم"
+            />
+            <View className="rounded-2xl border border-brand-gold-deep/25 bg-light-surface p-5 dark:border-brand-gold/25 dark:bg-[#1B2E10]">
+              <Text className="mb-4 font-plex-bold text-base text-light-text dark:text-dark-text">
+                تعديل الاسم
+              </Text>
+              <TextInput
+                value={nameDraft}
+                onChangeText={setNameDraft}
+                autoFocus
+                maxLength={32}
+                returnKeyType="done"
+                onSubmitEditing={saveDisplayName}
+                placeholder="اكتب اسمك"
+                placeholderTextColor={isDark ? "#B8C6B3" : "#3A4F31"}
+                className="mb-4 rounded-xl border border-light-border bg-light-surface-alt px-3 py-3 font-plex text-sm text-light-text dark:border-brand-gold/20 dark:bg-[#12220D]/60 dark:text-dark-text"
+              />
+              <View className="flex-row gap-2">
+                <Pressable
+                  onPress={() => setNameModalVisible(false)}
+                  className="min-h-11 flex-1 items-center justify-center rounded-xl border border-light-border dark:border-brand-gold/20"
+                >
+                  <Text className="font-plex-medium text-sm text-light-text dark:text-dark-text">
+                    إلغاء
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={saveDisplayName}
+                  className="min-h-11 flex-1 items-center justify-center rounded-xl bg-brand-gold-deep dark:bg-brand-gold"
+                >
+                  <Text className="font-plex-semibold text-sm text-[#F5F8F4] dark:text-[#12220D]">
+                    حفظ
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          </KeyboardAvoidingView>
+        </Modal>
+
+        <View className="mx-4 mb-4 rounded-2xl border border-brand-gold/20 bg-light-surface/85 p-4 dark:bg-[#1B2E10]/75">
+          <View className="mb-3 flex-row items-center gap-2">
+            <BookOpen size={17} color="#E6C27A" />
+            <Text className="font-plex-semibold text-sm text-light-text dark:text-dark-text">
+              إحصاءات التأمل
+            </Text>
+          </View>
+          <View className="flex-row flex-wrap gap-2">
+            {[
+              { label: "إجمالي التأملات", count: notes.length },
+              { label: "آية قرآنية", count: counts.ayah },
+              { label: "حديث شريف", count: counts.hadith },
+              { label: "خواطر وتدبر", count: counts.reflection },
+            ].map((item) => (
+              <View
+                key={item.label}
+                className="min-h-[72px] flex-1 basis-[45%] items-start justify-center rounded-xl border border-brand-gold/10 bg-[#12220D]/[0.04] px-3 py-2 dark:bg-[#12220D]/45"
+              >
+                <Text className="font-plex-bold text-xl text-brand-gold-deep dark:text-[#E6C27A]">
+                  {item.count}
+                </Text>
+                <Text className="mt-0.5 font-plex text-[11px] text-light-muted dark:text-dark-muted">
+                  {item.label}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        <View className="mx-4 mb-4 rounded-2xl border border-brand-gold/20 bg-light-surface/85 p-4 dark:bg-[#1B2E10]/75">
+          <Text className="mb-3 font-plex-semibold text-sm text-light-text dark:text-dark-text">
+            التفضيلات
+          </Text>
+          <Text className="mb-2 font-plex-medium text-xs text-light-muted dark:text-dark-muted">
+            المظهر والسمات
+          </Text>
+          <View className="mb-4 flex-row gap-2">
+            {THEME_OPTIONS.map(({ value, label, Icon }) => {
+              const isSelected = theme === value;
+              return (
+                <Pressable
+                  key={value}
+                  onPress={() => setTheme(value)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: isSelected }}
+                  accessibilityLabel={label}
+                  className={`min-h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border ${
+                    isSelected
+                      ? "border-light-accent bg-light-accent-soft dark:border-brand-gold/60 dark:bg-brand-gold/15"
+                      : "border-light-border/70 bg-light-surface-alt dark:border-brand-gold/15 dark:bg-[#12220D]/35"
+                  }`}
+                >
+                  <Icon
+                    size={15}
+                    color={
+                      isSelected
+                        ? isDark
+                          ? "#E6C27A"
+                          : "#7C5618"
+                        : isDark
+                          ? "#B8C6B3"
+                          : "#687663"
+                    }
+                  />
+                  <Text
+                    className={`font-plex-medium text-xs ${
+                      isSelected
+                        ? "text-light-accent dark:text-[#E6C27A]"
+                        : "text-light-muted dark:text-dark-muted"
+                    }`}
+                  >
+                    {label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <View className="flex-row items-center justify-between border-t border-brand-gold/10 pt-3">
+            <View className="flex-row items-center gap-2">
+              <Bell size={17} color="#E6C27A" />
+              <Text className="font-plex-medium text-sm text-light-text dark:text-dark-text">
+                تنبيهات التدبر اليومي
+              </Text>
+            </View>
+            <Switch
+              value={dailyReminderEnabled}
+              onValueChange={setDailyReminderEnabled}
+              accessibilityLabel="تنبيهات التدبر اليومي"
+              trackColor={{
+                false: isDark ? "#43513D" : "#D3D9CF",
+                true: "#9C6D24",
+              }}
+              thumbColor={dailyReminderEnabled ? "#E6C27A" : "#F5F8F4"}
+            />
+          </View>
+        </View>
+
+        <Pressable
+          onPress={() => void handleBackup()}
+          accessibilityRole="button"
+          className="mx-4 mb-4 min-h-12 flex-row items-center gap-3 rounded-2xl border border-brand-gold/20 bg-light-surface/75 px-4 dark:bg-[#1B2E10]/65"
+        >
+          <Feather size={17} color="#E6C27A" />
+          <Text className="flex-1 font-plex-medium text-sm text-light-text dark:text-dark-text">
+            نسخ احتياطي (JSON)
+          </Text>
+          <ArrowRight size={15} color="#9C6D24" />
+        </Pressable>
+
+        <Pressable
+          onPress={() =>
+            Alert.alert(
+              "حول تطبيق تأمل",
+              "تأمل مساحة شخصية للتأمل والتدبر. تُحفظ بياناتك محلياً على هذا الجهاز.",
+            )
+          }
+          accessibilityRole="button"
+          className="mx-4 mb-4 min-h-12 flex-row items-center gap-3 rounded-2xl border border-brand-gold/20 bg-light-surface/75 px-4 dark:bg-[#1B2E10]/65"
+        >
+          <Info size={17} color="#E6C27A" />
+          <Text className="flex-1 font-plex-medium text-sm text-light-text dark:text-dark-text">
+            حول التطبيق وسياسة الخصوصية
+          </Text>
+          <ArrowRight size={15} color="#9C6D24" />
+        </Pressable>
+
+        <Text className="mt-1 text-center font-plex text-xs text-light-muted dark:text-dark-muted">
+          تأمل • الإصدار 1.0.0
+        </Text>
+      </ScrollView>
+    </View>
+  );
+}

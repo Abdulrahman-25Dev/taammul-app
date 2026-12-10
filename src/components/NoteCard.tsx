@@ -41,7 +41,7 @@ export const NoteCard = ({ note, onPress }: NoteCardProps) => {
     <TouchableOpacity
       activeOpacity={0.8}
       onPress={handlePress}
-      className="min-h-[140px] w-48 justify-between overflow-hidden rounded-2xl border border-light-border/50 bg-white/55 p-4 dark:border-brand-gold/20 dark:bg-dark-surface/45"
+      className="min-h-[140px] w-48 justify-between overflow-hidden rounded-2xl border border-light-border/50 bg-light-surface/75 p-4 dark:border-brand-gold/20 dark:bg-dark-surface/45"
     >
       <View>
         <Text

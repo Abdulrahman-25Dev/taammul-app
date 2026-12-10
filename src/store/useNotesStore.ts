@@ -98,6 +98,7 @@ const normalizeNotes = (notes: unknown): NoteWithTags[] => {
           typeof value.hadithSource === "string"
             ? value.hadithSource
             : undefined,
+        isFavorite: value.isFavorite === true,
         createdAt: isValidTimestamp(value.createdAt) ? value.createdAt : now,
         updatedAt: isValidTimestamp(value.updatedAt) ? value.updatedAt : now,
         tags: Array.isArray(value.tags) ? value.tags.filter(isTag) : [],
@@ -122,14 +123,23 @@ export const useNotesStore = create<NotesState>((set, get) => {
 
     loadNotes: () => {
       initDB();
-      const notes = normalizeNotes(getNotes());
+      const loadedNotes = normalizeNotes(getNotes());
+      const storedFavoriteIds = new Set(getStoredFavoriteNoteIds());
+      const favoriteNoteIds = loadedNotes
+        .filter((note) => note.isFavorite || storedFavoriteIds.has(note.id))
+        .map((note) => note.id);
+      const favoriteIds = new Set(favoriteNoteIds);
+      const notes = loadedNotes.map((note) => ({
+        ...note,
+        isFavorite: favoriteIds.has(note.id),
+      }));
       const noteIds = new Set(notes.map(({ id }) => id));
-      const favoriteNoteIds = getStoredFavoriteNoteIds().filter((id) =>
+      const validFavoriteNoteIds = favoriteNoteIds.filter((id) =>
         noteIds.has(id),
       );
-      set({ notes, favoriteNoteIds });
+      set({ notes, favoriteNoteIds: validFavoriteNoteIds });
       saveNotes(notes);
-      storage.set(FAVORITE_NOTE_IDS_KEY, JSON.stringify(favoriteNoteIds));
+      storage.set(FAVORITE_NOTE_IDS_KEY, JSON.stringify(validFavoriteNoteIds));
     },
 
     addNote: (note) => {
@@ -182,10 +192,15 @@ export const useNotesStore = create<NotesState>((set, get) => {
     toggleFavorite: (id) => {
       if (!get().notes.some((note) => note.id === id)) return;
 
-      const favoriteNoteIds = get().favoriteNoteIds.includes(id)
+      const isFavorite = !get().favoriteNoteIds.includes(id);
+      const favoriteNoteIds = !isFavorite
         ? get().favoriteNoteIds.filter((favoriteId) => favoriteId !== id)
         : [...get().favoriteNoteIds, id];
-      set({ favoriteNoteIds });
+      const notes = get().notes.map((note) =>
+        note.id === id ? { ...note, isFavorite } : note,
+      );
+      set({ notes, favoriteNoteIds });
+      saveNotes(notes);
       storage.set(FAVORITE_NOTE_IDS_KEY, JSON.stringify(favoriteNoteIds));
     },
 

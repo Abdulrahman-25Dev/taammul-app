@@ -21,6 +21,12 @@ export const NoteCard = ({ note, onPress }: NoteCardProps) => {
       : noteType === "hadith"
         ? "حديث شريف"
         : "خاطرة";
+  const sourceText =
+    noteType === "ayah"
+      ? note.ayahText
+      : noteType === "hadith"
+        ? note.hadithText
+        : undefined;
 
   const handlePress = () => {
     if (onPress) {
@@ -45,8 +51,18 @@ export const NoteCard = ({ note, onPress }: NoteCardProps) => {
           {reference}
         </Text>
 
+        {sourceText ? (
+          <Text
+            numberOfLines={3}
+            ellipsizeMode="tail"
+            className={`mb-1 text-xs leading-5 text-light-text/90 dark:text-dark-text/90 ${noteType === "ayah" ? "font-quran" : "font-plex-medium"}`}
+          >
+            {sourceText}
+          </Text>
+        ) : null}
         <Text
-          numberOfLines={3}
+          numberOfLines={2}
+          ellipsizeMode="tail"
           className="font-plex text-xs leading-5 text-light-text/90 dark:text-dark-text/90"
         >
           {note.text}

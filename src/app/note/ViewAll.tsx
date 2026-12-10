@@ -1,14 +1,465 @@
-import { View, Text } from 'react-native'
-import React from 'react'
+import { useEffect, useState } from "react";
+import {
+  FlatList,
+  Modal,
+  Pressable,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+  useColorScheme,
+} from "react-native";
+import { router } from "expo-router";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
+import {
+  ArrowRight,
+  BookMarked,
+  Check,
+  Feather,
+  ScrollText,
+  SlidersHorizontal,
+  X,
+} from "lucide-react-native";
+import type { NoteType, NoteWithTags } from "../../types";
+import { useNotesStore } from "../../store/useNotesStore";
 
-const ViewAll = () => {
+type Category = "all" | NoteType;
+type SortOrder = "newest" | "oldest" | "surah";
+
+const CATEGORIES: { id: Category; label: string }[] = [
+  { id: "all", label: "الكل" },
+  { id: "ayah", label: "آية" },
+  { id: "hadith", label: "حديث" },
+  { id: "reflection", label: "خاطرة" },
+];
+
+const TYPE_LABELS: Record<NoteType, string> = {
+  ayah: "آية",
+  hadith: "حديث شريف",
+  reflection: "خاطرة",
+};
+
+const formatArabicDate = (timestamp: number) =>
+  new Date(timestamp).toLocaleDateString("ar-EG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+
+function NoteListCard({
+  note,
+  isDark,
+}: {
+  note: NoteWithTags;
+  isDark: boolean;
+}) {
+  const mutedColor = isDark ? "#B8C6B3" : "#4E5C48";
+  const referenceColor = isDark ? "#F8D299" : "#9C6D24";
+  const quote =
+    note.type === "ayah"
+      ? note.ayahText
+      : note.type === "hadith"
+        ? note.hadithText
+        : undefined;
+  const ReferenceIcon =
+    note.type === "ayah"
+      ? BookMarked
+      : note.type === "hadith"
+        ? ScrollText
+        : Feather;
+  const reference =
+    note.type === "ayah"
+      ? `${note.surahName || "سورة"} · ${note.ayahNumber ?? ""}`
+      : note.type === "hadith"
+        ? note.hadithSource?.trim() || "حديث شريف"
+        : "خاطرة";
+
   return (
-    <View className='flex-1 items-center justify-center bg-light-bg dark:bg-dark-bg'>
-      <Text className='text-light-text dark:text-dark-text font-plex-semibold text-lg'>
-        ViewAll
+    <TouchableOpacity
+      activeOpacity={0.82}
+      onPress={() => router.push(`/note/${note.id}`)}
+      accessibilityRole="button"
+      accessibilityLabel={`فتح ${TYPE_LABELS[note.type ?? "reflection"]}`}
+      className="mb-3.5 overflow-hidden rounded-2xl border border-light-border/80 bg-white/80 px-4 py-4 dark:border-[#E6C27A]/15 dark:bg-[#1B2E10]/90"
+    >
+      <View className="mb-3 flex-row items-center justify-between gap-3">
+        <View className="rounded-full bg-brand-gold-deep/10 px-3 py-1 dark:bg-[#E6C27A]/15">
+          <Text className="font-plex-semibold text-xs text-brand-gold-deep dark:text-[#F8D299]">
+            {TYPE_LABELS[note.type ?? "reflection"]}
+          </Text>
+        </View>
+        <View className="min-w-0 flex-1 flex-row items-center justify-end gap-1.5">
+          <Text
+            numberOfLines={1}
+            className="shrink font-plex-medium text-xs text-light-muted dark:text-dark-muted"
+          >
+            {reference}
+          </Text>
+          <ReferenceIcon size={15} color={referenceColor} strokeWidth={1.8} />
+        </View>
+      </View>
+
+      {quote ? (
+        <Text
+          numberOfLines={3}
+          ellipsizeMode="tail"
+          className={`mb-2 text-base leading-7 text-light-text dark:text-dark-text ${note.type === "ayah" ? "font-quran" : "font-plex-medium"}`}
+        >
+          {quote}
+        </Text>
+      ) : null}
+      <Text
+        numberOfLines={2}
+        ellipsizeMode="tail"
+        className="font-plex text-sm leading-6 text-light-muted dark:text-dark-muted"
+      >
+        {note.text || "لا يوجد نص للتأمل."}
       </Text>
-    </View>
-  )
+
+      <View className="mt-3 flex-row items-center justify-between gap-3 border-t border-light-border/70 pt-3 dark:border-white/10">
+        <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-2 gap-y-1">
+          {note.tags.slice(0, 3).map((tag) => (
+            <Text
+              key={tag.id}
+              numberOfLines={1}
+              className="max-w-[120px] font-plex-medium text-[11px] text-brand-gold-deep dark:text-[#E6C27A]"
+            >
+              #{tag.name}
+            </Text>
+          ))}
+          {note.tags.length > 3 ? (
+            <Text className="font-plex text-[11px] text-light-muted dark:text-dark-muted">
+              +{note.tags.length - 3}
+            </Text>
+          ) : null}
+        </View>
+        <Text
+          className="shrink-0 font-plex text-[11px]"
+          style={{ color: mutedColor }}
+        >
+          {formatArabicDate(note.createdAt)}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  );
 }
 
-export default ViewAll
+export default function ViewAll() {
+  const isDark = useColorScheme() === "dark";
+  const insets = useSafeAreaInsets();
+  const notes = useNotesStore((state) => state.notes);
+  const loadNotes = useNotesStore((state) => state.loadNotes);
+  const [category, setCategory] = useState<Category>("all");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [optionsVisible, setOptionsVisible] = useState(false);
+
+  useEffect(() => {
+    if (notes.length === 0) loadNotes();
+  }, [loadNotes, notes.length]);
+
+  const categoryNotes =
+    category === "all" ? notes : notes.filter((note) => note.type === category);
+  const availableTags = Array.from(
+    new Set(categoryNotes.flatMap((note) => note.tags.map((tag) => tag.name))),
+  ).sort((first, second) => first.localeCompare(second, "ar"));
+  const filteredNotes = categoryNotes
+    .filter(
+      (note) =>
+        !selectedTag || note.tags.some((tag) => tag.name === selectedTag),
+    )
+    .slice()
+    .sort((first, second) => {
+      if (sortOrder === "surah" && category === "ayah") {
+        const surahOrder = (first.surahName ?? "").localeCompare(
+          second.surahName ?? "",
+          "ar",
+        );
+        return surahOrder || (first.ayahNumber ?? 0) - (second.ayahNumber ?? 0);
+      }
+      const dateOrder = first.createdAt - second.createdAt;
+      return sortOrder === "oldest" ? dateOrder : -dateOrder;
+    });
+
+  const sortOptions: { id: SortOrder; label: string }[] = [
+    { id: "newest", label: "الأحدث أولاً" },
+    { id: "oldest", label: "الأقدم أولاً" },
+    ...(category === "ayah"
+      ? [{ id: "surah" as const, label: "ترتيب السور" }]
+      : []),
+  ];
+  const hasCustomOptions = sortOrder !== "newest" || selectedTag !== null;
+
+  return (
+    <SafeAreaView
+      className="flex-1 bg-light-bg dark:bg-[#12220D]"
+      edges={["top"]}
+    >
+      <View
+        pointerEvents="none"
+        className="absolute -right-14 -top-10 h-56 w-56 rounded-full bg-brand-gold opacity-[0.08]"
+      />
+      <View
+        pointerEvents="none"
+        className="absolute bottom-16 -left-16 h-64 w-64 rounded-full bg-brand-gold-deep opacity-[0.07]"
+      />
+      <View className="pb-3 pt-2">
+        <View className="mx-4 mt-2 flex-row items-center justify-between rounded-2xl border border-brand-gold-deep/25 bg-light-surface/70 px-4 py-3 dark:border-brand-gold/25 dark:bg-dark-surface/65">
+          <TouchableOpacity
+            onPress={() => router.back()}
+            activeOpacity={0.75}
+            accessibilityRole="button"
+            accessibilityLabel="رجوع"
+            className="rounded-xl p-2"
+          >
+            <ArrowRight size={20} color={isDark ? "#F8D299" : "#9C6D24"} />
+          </TouchableOpacity>
+
+          <View className="min-w-0 flex-1 flex-row items-center justify-center gap-2 px-2">
+            <Text
+              numberOfLines={1}
+              className="font-plex-bold text-base text-light-text dark:text-dark-text"
+            >
+              جميع التأملات
+            </Text>
+            <View className="min-w-[30px] items-center rounded-full bg-[#E6C27A] px-2 py-1">
+              <Text className="font-plex-bold text-xs text-[#12220D]">
+                {filteredNotes.length.toLocaleString("en-US")}
+              </Text>
+            </View>
+          </View>
+
+          <TouchableOpacity
+            onPress={() => setOptionsVisible(true)}
+            activeOpacity={0.75}
+            accessibilityRole="button"
+            accessibilityLabel="خيارات الترتيب والتصفية"
+            className="rounded-xl p-2"
+          >
+            <SlidersHorizontal
+              size={19}
+              color={isDark ? "#F8D299" : "#9C6D24"}
+            />
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{
+            gap: 8,
+            paddingHorizontal: 20,
+            paddingTop: 16,
+            paddingBottom: 4,
+          }}
+        >
+          {CATEGORIES.map((item) => {
+            const active = category === item.id;
+            return (
+              <TouchableOpacity
+                key={item.id}
+                onPress={() => {
+                  setCategory(item.id);
+                  setSelectedTag(null);
+                  if (item.id !== "ayah" && sortOrder === "surah")
+                    setSortOrder("newest");
+                }}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                className={`rounded-full border px-4 py-2 ${
+                  active
+                    ? "border-[#E6C27A] bg-[#E6C27A]"
+                    : "border-light-border bg-white/60 dark:border-white/10 dark:bg-[#1B2E10]/80"
+                }`}
+              >
+                <Text
+                  className={`font-plex-semibold text-sm ${
+                    active
+                      ? "text-[#12220D]"
+                      : "text-light-muted dark:text-dark-muted"
+                  }`}
+                >
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
+
+      <FlatList
+        data={filteredNotes}
+        keyExtractor={(item, index) => `${item.id || "note"}-${index}`}
+        renderItem={({ item }) => <NoteListCard note={item} isDark={isDark} />}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingHorizontal: 16,
+          paddingTop: 8,
+          paddingBottom: 128,
+        }}
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          <View className="flex-1 items-center justify-center px-8 py-20">
+            <View className="mb-4 h-14 w-14 items-center justify-center rounded-full bg-[#E6C27A]/15">
+              <Feather size={25} color={isDark ? "#F8D299" : "#9C6D24"} />
+            </View>
+            <Text className="mb-2 text-center font-plex-bold text-lg text-light-text dark:text-dark-text">
+              لا توجد تأملات هنا بعد
+            </Text>
+            <Text className="mb-5 text-center font-plex text-sm leading-6 text-light-muted dark:text-dark-muted">
+              أضف آية أو حديثاً أو خاطرة لتجدها هنا.
+            </Text>
+            <TouchableOpacity
+              onPress={() => router.push("/(tabs)/Add")}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              className="rounded-xl bg-[#E6C27A] px-5 py-3"
+            >
+              <Text className="font-plex-bold text-sm text-[#12220D]">
+                إضافة تأمل
+              </Text>
+            </TouchableOpacity>
+          </View>
+        }
+      />
+
+      <Modal
+        visible={optionsVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setOptionsVisible(false)}
+      >
+        <Pressable
+          onPress={() => setOptionsVisible(false)}
+          className="flex-1 justify-end bg-black/55"
+        >
+          <Pressable
+            onPress={(event) => event.stopPropagation()}
+            style={{ paddingBottom: Math.max(insets.bottom, 16) }}
+            className="max-h-[78%] rounded-t-3xl border-x border-t border-[#E6C27A]/25 bg-[#162611] px-5 pt-5 dark:bg-[#1B2E10]"
+          >
+            <View className="mb-5 flex-row items-center justify-between">
+              <View className="flex-row items-center gap-3">
+                <Text className="font-plex-bold text-lg text-[#F5F8F4]">
+                  ترتيب وتصفية
+                </Text>
+                {hasCustomOptions ? (
+                  <TouchableOpacity
+                    onPress={() => {
+                      setSortOrder("newest");
+                      setSelectedTag(null);
+                    }}
+                    accessibilityRole="button"
+                  >
+                    <Text className="font-plex-medium text-xs text-[#F8D299]">
+                      إعادة ضبط
+                    </Text>
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+              <TouchableOpacity
+                onPress={() => setOptionsVisible(false)}
+                accessibilityRole="button"
+                accessibilityLabel="إغلاق"
+                className="h-9 w-9 items-center justify-center rounded-full bg-white/10"
+              >
+                <X size={18} color="#F5F8F4" />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <Text className="mb-2 font-plex-semibold text-sm text-[#B8C6B3]">
+                ترتيب حسب
+              </Text>
+              {sortOptions.map((option) => {
+                const active = sortOrder === option.id;
+                return (
+                  <TouchableOpacity
+                    key={option.id}
+                    onPress={() => setSortOrder(option.id)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    className={`mb-2 flex-row items-center justify-between rounded-xl border px-4 py-3 ${
+                      active
+                        ? "border-[#E6C27A]/50 bg-[#E6C27A]/15"
+                        : "border-white/10 bg-[#1B2E10]/70"
+                    }`}
+                  >
+                    <Text
+                      className={`font-plex-medium text-sm ${
+                        active ? "text-[#F8D299]" : "text-[#F5F8F4]"
+                      }`}
+                    >
+                      {option.label}
+                    </Text>
+                    <View
+                      className={`h-6 w-6 items-center justify-center rounded-full ${
+                        active ? "bg-[#E6C27A]" : "border border-white/20"
+                      }`}
+                    >
+                      {active ? (
+                        <Check size={14} color="#12220D" strokeWidth={2.75} />
+                      ) : null}
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+
+              <View className="my-3 h-px bg-white/10" />
+              <View className="mb-3 flex-row items-center justify-between">
+                <Text className="font-plex-semibold text-sm text-[#B8C6B3]">
+                  تصفية حسب الوسم
+                </Text>
+              </View>
+              {availableTags.length > 0 ? (
+                <View className="flex-row flex-wrap gap-2 pb-2">
+                  {availableTags.map((tag) => {
+                    const active = selectedTag === tag;
+                    return (
+                      <TouchableOpacity
+                        key={tag}
+                        onPress={() => setSelectedTag(active ? null : tag)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active }}
+                        className={`flex-row items-center gap-1 rounded-full border px-3 py-2 ${
+                          active
+                            ? "border-[#E6C27A] bg-[#E6C27A]"
+                            : "border-white/10 bg-[#1B2E10]/70"
+                        }`}
+                      >
+                        {active ? <Check size={13} color="#12220D" /> : null}
+                        <Text
+                          className={`font-plex-medium text-xs ${
+                            active ? "text-[#12220D]" : "text-[#D2DCCF]"
+                          }`}
+                        >
+                          #{tag}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              ) : (
+                <Text className="pb-2 font-plex text-xs text-[#B8C6B3]">
+                  لا توجد وسوم لهذه الفئة.
+                </Text>
+              )}
+            </ScrollView>
+
+            <TouchableOpacity
+              onPress={() => setOptionsVisible(false)}
+              activeOpacity={0.8}
+              className="mt-4 items-center rounded-xl bg-[#E6C27A] py-3.5"
+            >
+              <Text className="font-plex-bold text-sm text-[#12220D]">تم</Text>
+            </TouchableOpacity>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </SafeAreaView>
+  );
+}

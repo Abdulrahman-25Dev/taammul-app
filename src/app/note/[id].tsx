@@ -27,6 +27,7 @@ import {
 import { useNotesStore } from "../../store/useNotesStore";
 import { getAllSurahs, getAyahText } from "../../services/quranService";
 import type { NoteType, NoteWithTags, Tag } from "../../types";
+import { CustomAlert } from "../../components/CustomAlert";
 
 const SURAHS = getAllSurahs();
 const TYPE_LABELS: Record<NoteType, string> = {
@@ -77,6 +78,7 @@ export default function NoteDetailScreen() {
   const [newTag, setNewTag] = useState("");
   const [tagModalVisible, setTagModalVisible] = useState(false);
   const [surahPickerVisible, setSurahPickerVisible] = useState(false);
+  const [deleteAlertVisible, setDeleteAlertVisible] = useState(false);
   const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
@@ -112,21 +114,14 @@ export default function NoteDetailScreen() {
 
   const handleDelete = () => {
     if (!note) return;
-    Alert.alert(
-      "حذف التأمل",
-      "هل أنت متأكد من حذف هذا التأمل؟ لا يمكن التراجع عن هذا الإجراء.",
-      [
-        { text: "إلغاء", style: "cancel" },
-        {
-          text: "حذف",
-          style: "destructive",
-          onPress: () => {
-            deleteNote(note.id);
-            router.back();
-          },
-        },
-      ],
-    );
+    setDeleteAlertVisible(true);
+  };
+
+  const confirmDelete = () => {
+    if (!note) return;
+    deleteNote(note.id);
+    setDeleteAlertVisible(false);
+    router.back();
   };
 
   const handleSave = () => {
@@ -495,6 +490,11 @@ export default function NoteDetailScreen() {
             <>
               {quote ? (
                 <View className="mb-5 rounded-2xl border border-brand-gold-deep/20 bg-light-surface/65 p-5 dark:border-brand-gold/20 dark:bg-dark-surface/55">
+                  {noteType === "ayah" ? (
+                    <Text className="mb-2 text-center font-plex-medium text-sm text-light-muted dark:text-dark-muted">
+                      قال الله تعالى:
+                    </Text>
+                  ) : null}
                   <Text
                     className={`text-center text-xl leading-10 text-brand-gold-deep dark:text-brand-gold ${
                       noteType === "ayah" ? "font-quran" : "font-plex"
@@ -719,6 +719,17 @@ export default function NoteDetailScreen() {
           </View>
         </View>
       </Modal>
+
+      <CustomAlert
+        visible={deleteAlertVisible}
+        title="حذف التأمل"
+        message="هل أنت متأكد من حذف هذا التأمل؟ لا يمكن التراجع عن هذا الإجراء."
+        confirmText="حذف"
+        cancelText="إلغاء"
+        variant="destructive"
+        onCancel={() => setDeleteAlertVisible(false)}
+        onConfirm={confirmDelete}
+      />
     </SafeAreaView>
   );
 }

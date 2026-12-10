@@ -1,10 +1,14 @@
-import { View, Text, TouchableOpacity } from "react-native";
+import { Share, View, Text, TouchableOpacity } from "react-native";
 import { router } from "expo-router";
 import { Heart, Share2 } from "lucide-react-native";
 import { TagChip } from "./TagChip";
 import { NoteWithTags } from "../types";
+import { useNotesStore } from "../store/useNotesStore";
 
 export const HeroCard = ({ note }: { note: NoteWithTags }) => {
+  const favoriteNoteIds = useNotesStore((state) => state.favoriteNoteIds);
+  const toggleFavorite = useNotesStore((state) => state.toggleFavorite);
+  const isFavorite = favoriteNoteIds.includes(note.id);
   const sourceText = note.ayahText || note.hadithText;
   const noteType =
     note.type ??
@@ -19,6 +23,30 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
       : noteType === "hadith"
         ? "حديث شريف"
         : "خاطرة";
+  const shareText = [
+    noteType === "ayah" && sourceText
+      ? `قال الله تعالى:\n${sourceText}`
+      : sourceText,
+    noteType === "ayah"
+      ? [note.surahName, note.ayahNumber].filter(Boolean).join(" · ")
+      : note.hadithSource?.trim(),
+    note.text,
+    note.tags.map((tag) => `#${tag.name}`).join(" "),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
+  const handleShare = (event: { stopPropagation: () => void }) => {
+    event.stopPropagation();
+    void Share.share(
+      { message: shareText, title: reference },
+      {
+        dialogTitle: reference,
+      },
+    ).catch((error: unknown) => {
+      console.error("Unable to share note.", error);
+    });
+  };
 
   return (
     <TouchableOpacity
@@ -48,7 +76,16 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
       {/* نص الآية بخط المصحف ومساحة نفس مريحة */}
       {Boolean(sourceText) && (
         <View className="mb-5 border-b border-brand-gold/15 pb-5">
-          <Text className="text-center font-quran text-2xl leading-[40px] text-light-text dark:text-brand-gold">
+          {noteType === "ayah" ? (
+            <Text className="mb-2 text-center font-plex-medium text-sm text-light-muted dark:text-dark-muted">
+              قال الله تعالى:
+            </Text>
+          ) : null}
+          <Text
+            numberOfLines={3}
+            ellipsizeMode="tail"
+            className="text-center font-quran text-2xl leading-[40px] text-light-text dark:text-brand-gold"
+          >
             {sourceText}
           </Text>
           {note.hadithSource ? (
@@ -60,7 +97,11 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
       )}
 
       {/* نص التأمل */}
-      <Text className="text-light-text text-center dark:text-dark-text text-base font-plex leading-8 mb-6">
+      <Text
+        numberOfLines={2}
+        ellipsizeMode="tail"
+        className="text-light-text text-center dark:text-dark-text text-base font-plex leading-8 mb-6"
+      >
         {note.text}
       </Text>
 
@@ -74,18 +115,30 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
 
         <View className="flex-row items-center gap-4 ms-3">
           <TouchableOpacity
-            onPress={(event) => event.stopPropagation()}
+            onPress={(event) => {
+              event.stopPropagation();
+              toggleFavorite(note.id);
+            }}
             activeOpacity={0.7}
             className="p-1"
-            accessibilityLabel="إضافة إلى المفضلة"
+            accessibilityRole="button"
+            accessibilityState={{ selected: isFavorite }}
+            accessibilityLabel={
+              isFavorite ? "إزالة من المفضلة" : "إضافة إلى المفضلة"
+            }
           >
-            <Heart color="#B8C6B3" size={21} />
+            <Heart
+              color={isFavorite ? "#E6C27A" : "#B8C6B3"}
+              fill={isFavorite ? "#E6C27A" : "transparent"}
+              size={21}
+            />
           </TouchableOpacity>
 
           <TouchableOpacity
-            onPress={(event) => event.stopPropagation()}
+            onPress={handleShare}
             activeOpacity={0.7}
             className="p-1"
+            accessibilityRole="button"
             accessibilityLabel="مشاركة التأمل"
           >
             <Share2 color="#B8C6B3" size={21} />

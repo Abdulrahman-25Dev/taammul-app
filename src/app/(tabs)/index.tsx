@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { User } from "lucide-react-native";
+import { Heart, User } from "lucide-react-native";
 import { HeroCard } from "../../components/HeroCard";
 import { NoteCard } from "../../components/NoteCard";
 import { useNotesStore } from "../../store/useNotesStore";
@@ -19,6 +19,7 @@ export default function Index() {
   const isDark = colorScheme === "dark";
 
   const notes = useNotesStore((state) => state.notes);
+  const favoriteNoteIds = useNotesStore((state) => state.favoriteNoteIds);
   const loadNotes = useNotesStore((state) => state.loadNotes);
 
   useEffect(() => {
@@ -28,6 +29,9 @@ export default function Index() {
   const heroNote = notes[0];
   const otherNotes = notes.slice(1);
   const recentNotes = otherNotes.slice(0, 3);
+  const favoriteNotes = notes
+    .filter((note) => favoriteNoteIds.includes(note.id))
+    .sort((a, b) => b.createdAt - a.createdAt);
 
   return (
     <SafeAreaView
@@ -60,7 +64,7 @@ export default function Index() {
       {/* المحتوى القابل للتمرير */}
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingTop: 8, paddingBottom: 120 }}
+        contentContainerStyle={{ paddingTop: 8, paddingBottom: 160 }}
         showsVerticalScrollIndicator={false}
       >
         {/* البطاقة المميزة */}
@@ -118,6 +122,49 @@ export default function Index() {
               </Text>
             </View>
           )
+        )}
+
+        {favoriteNotes.length > 0 && (
+          <View className="mt-7">
+            <View className="mb-3.5 flex-row-reverse items-center justify-between px-5">
+              <Text className="text-light-muted dark:text-dark-muted text-xs font-plex-medium">
+                {favoriteNotes.length}
+              </Text>
+
+              <View className="flex-row items-center gap-2">
+                <Text className="text-light-muted dark:text-dark-muted text-sm font-plex-semibold">
+                  تأملات مفضلة
+                </Text>
+                <Heart
+                  color={isDark ? "#F8D299" : "#9C6D24"}
+                  size={14}
+                  strokeWidth={1.8}
+                />
+                <View className="h-[1px] w-8 bg-brand-gold/50" />
+              </View>
+            </View>
+
+            <FlatList
+              data={favoriteNotes}
+              keyExtractor={(item, index) =>
+                `fav-${item.id || "note"}-${index}`
+              }
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
+              renderItem={({ item }) => (
+                <NoteCard
+                  note={item}
+                  onPress={(note) =>
+                    router.push({
+                      pathname: "/note/[id]",
+                      params: { id: note.id },
+                    })
+                  }
+                />
+              )}
+            />
+          </View>
         )}
       </ScrollView>
     </SafeAreaView>

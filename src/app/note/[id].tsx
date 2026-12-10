@@ -335,7 +335,7 @@ export default function NoteDetailScreen() {
                   <View className="flex-row gap-3">
                     <TouchableOpacity
                       onPress={() => setSurahPickerVisible(true)}
-                      className="flex-1 flex-row items-center justify-between rounded-xl border border-brand-gold-deep/20 bg-white/40 px-3.5 py-3 dark:border-brand-gold/20 dark:bg-[#1B2E10]/40"
+                      className="flex-1 flex-row-reverse items-center justify-between rounded-xl border border-brand-gold-deep/20 bg-white/40 px-3.5 py-3 dark:border-brand-gold/20 dark:bg-[#1B2E10]/40"
                       activeOpacity={0.8}
                     >
                       <Text className="font-plex-medium text-sm text-light-text dark:text-dark-text">
@@ -704,7 +704,7 @@ export default function NoteDetailScreen() {
                     });
                     setSurahPickerVisible(false);
                   }}
-                  className="flex-row items-center justify-between border-b border-brand-gold-deep/10 px-5 py-3.5 dark:border-brand-gold/10"
+                  className="flex-row-reverse items-center justify-between border-b border-brand-gold-deep/10 px-5 py-3.5 dark:border-brand-gold/10"
                   activeOpacity={0.75}
                 >
                   <Text className="font-plex text-sm text-light-muted dark:text-dark-muted">

@@ -89,7 +89,7 @@ export default function TabsLayout() {
                   width: 58,
                   height: 58,
                   borderRadius: 29,
-                  marginTop: -25, // طالع لفوق
+                  marginTop: -25, // يخليه يطفو فوق الشريط
                   alignItems: "center",
                   justifyContent: "center",
                   backgroundColor: "#F8D299",

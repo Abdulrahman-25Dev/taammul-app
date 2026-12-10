@@ -30,7 +30,10 @@ const TYPE_LABELS: Record<NoteType, string> = {
 };
 
 function getNoteType(note: NoteWithTags): NoteType {
-  return note.type ?? "reflection";
+  if (note.type) return note.type;
+  if (note.ayahText || note.surahName || note.ayahNumber) return "ayah";
+  if (note.hadithText || note.hadithSource) return "hadith";
+  return "reflection";
 }
 
 function formatNoteDate(timestamp: number): string {
@@ -137,21 +140,23 @@ export default function Search() {
     setSelectedSurah(null);
   };
 
-const renderNote = (note: NoteWithTags, index: number) => {
+  const renderNote = (note: NoteWithTags, index: number) => {
     const type = getNoteType(note);
     const quote = note.ayahText || note.hadithText;
     const reference =
       type === "ayah"
-        ? [note.surahName, note.ayahNumber].filter(Boolean).join(" : ")
+        ? [note.surahName, note.ayahNumber].filter(Boolean).join(" · ") || "آية"
         : type === "hadith"
-          ? note.hadithSource
-          : undefined;
+          ? "حديث شريف"
+          : "خاطرة";
     const date = formatNoteDate(note.createdAt);
 
     return (
       <TouchableOpacity
         key={`${note.id || "note"}-${index}`}
-        onPress={() => router.push({ pathname: "/note/[id]", params: { id: note.id } })}
+        onPress={() =>
+          router.push({ pathname: "/note/[id]", params: { id: note.id } })
+        }
         activeOpacity={0.85}
         className="mb-3 overflow-hidden rounded-2xl border border-[#E6C27A]/20 bg-[#1B2E10]/65 p-4"
       >
@@ -161,14 +166,12 @@ const renderNote = (note: NoteWithTags, index: number) => {
               {TYPE_LABELS[type]}
             </Text>
           </View>
-          {reference ? (
-            <Text
-              numberOfLines={1}
-              className="flex-1 text-right font-plex-medium text-xs text-[#B8C6B3]"
-            >
-              {reference}
-            </Text>
-          ) : null}
+          <Text
+            numberOfLines={1}
+            className="flex-1 text-right font-plex-medium text-xs text-[#B8C6B3]"
+          >
+            {reference}
+          </Text>
         </View>
 
         {quote ? (

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { type ComponentRef, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -26,6 +26,7 @@ type NoteType = "ayah" | "hadith" | "reflection";
 export default function AddScreen() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
+  const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const addNote = useNotesStore((state) => state.addNote);
 
@@ -176,8 +177,9 @@ export default function AddScreen() {
         </View>
 
         <ScrollView
+          ref={scrollViewRef}
           className="flex-1 px-5 pt-4"
-          contentContainerStyle={{ paddingBottom: 40 }}
+          contentContainerStyle={{ paddingBottom: 220 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -354,6 +356,11 @@ export default function AddScreen() {
               <TextInput
                 value={text}
                 onChangeText={setText}
+                onFocus={() => {
+                  setTimeout(() => {
+                    scrollViewRef.current?.scrollToEnd({ animated: true });
+                  }, 180);
+                }}
                 multiline
                 placeholder="اكتب هنا ما تدبرته من معاني الفائدة وأثرها على القلب والسكينة..."
                 placeholderTextColor="#6B7863"

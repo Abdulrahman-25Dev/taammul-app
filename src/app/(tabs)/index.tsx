@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   useColorScheme,
 } from "react-native";
+import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { User } from "lucide-react-native";
 import { HeroCard } from "../../components/HeroCard";
@@ -26,6 +27,7 @@ export default function Index() {
 
   const heroNote = notes[0];
   const otherNotes = notes.slice(1);
+  const recentNotes = otherNotes.slice(0, 3);
 
   return (
     <SafeAreaView
@@ -85,12 +87,24 @@ export default function Index() {
             </View>
 
             <FlatList
-              data={otherNotes}
+              data={recentNotes}
               keyExtractor={(item, index) => `${item.id || "note"}-${index}`}
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
               renderItem={({ item }) => <NoteCard note={item} />}
+              ListFooterComponent={
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={() => router.navigate("/note/ViewAll")}
+                  accessibilityRole="button"
+                  className="h-[140px] w-[140px] items-center justify-center rounded-2xl border border-light-border/50 bg-white/55 dark:border-brand-gold/20 dark:bg-dark-surface/45"
+                >
+                  <Text className="text-brand-gold-deep dark:text-brand-gold text-sm font-plex-semibold">
+                    عرض الكل
+                  </Text>
+                </TouchableOpacity>
+              }
             />
           </View>
         ) : (

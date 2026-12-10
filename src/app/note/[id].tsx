@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   FlatList,
@@ -14,7 +14,16 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
-import { ArrowRight, Check, Pencil, Plus, Trash2, X } from "lucide-react-native";
+import {
+  ArrowRight,
+  CalendarDays,
+  Check,
+  Clock3,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react-native";
 import { useNotesStore } from "../../store/useNotesStore";
 import { getAllSurahs, getAyahText } from "../../services/quranService";
 import type { NoteType, NoteWithTags, Tag } from "../../types";
@@ -36,7 +45,8 @@ function getNoteType(note: NoteWithTags): NoteType {
 
 function formatDate(timestamp: number): string {
   const date = new Date(timestamp);
-  if (!Number.isFinite(timestamp) || Number.isNaN(date.getTime())) return "غير متوفر";
+  if (!Number.isFinite(timestamp) || Number.isNaN(date.getTime()))
+    return "غير متوفر";
 
   return date.toLocaleString("ar", {
     day: "numeric",
@@ -67,6 +77,7 @@ export default function NoteDetailScreen() {
   const [newTag, setNewTag] = useState("");
   const [tagModalVisible, setTagModalVisible] = useState(false);
   const [surahPickerVisible, setSurahPickerVisible] = useState(false);
+  const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
     if (notes.length === 0) loadNotes();
@@ -101,17 +112,21 @@ export default function NoteDetailScreen() {
 
   const handleDelete = () => {
     if (!note) return;
-    Alert.alert("حذف التأمل", "هل أنت متأكد من حذف هذا التأمل؟ لا يمكن التراجع عن هذا الإجراء.", [
-      { text: "إلغاء", style: "cancel" },
-      {
-        text: "حذف",
-        style: "destructive",
-        onPress: () => {
-          deleteNote(note.id);
-          router.back();
+    Alert.alert(
+      "حذف التأمل",
+      "هل أنت متأكد من حذف هذا التأمل؟ لا يمكن التراجع عن هذا الإجراء.",
+      [
+        { text: "إلغاء", style: "cancel" },
+        {
+          text: "حذف",
+          style: "destructive",
+          onPress: () => {
+            deleteNote(note.id);
+            router.back();
+          },
         },
-      },
-    ]);
+      ],
+    );
   };
 
   const handleSave = () => {
@@ -128,9 +143,13 @@ export default function NoteDetailScreen() {
         return;
       }
 
-      ayahText = getAyahText(selectedSurah.surahNumber, parsedAyahNumber) ?? undefined;
+      ayahText =
+        getAyahText(selectedSurah.surahNumber, parsedAyahNumber) ?? undefined;
       if (!ayahText) {
-        Alert.alert("تنبيه", `رقم الآية يجب أن يكون بين 1 و ${selectedSurah.ayahCount}.`);
+        Alert.alert(
+          "تنبيه",
+          `رقم الآية يجب أن يكون بين 1 و ${selectedSurah.ayahCount}.`,
+        );
         return;
       }
     }
@@ -141,13 +160,16 @@ export default function NoteDetailScreen() {
       text: draft.text.trim(),
       type: draft.type,
       tags: draft.tags,
-      surahName: draft.type === "ayah" ? selectedSurah?.surahName : draft.surahName,
+      surahName:
+        draft.type === "ayah" ? selectedSurah?.surahName : draft.surahName,
       ayahNumber: draft.type === "ayah" ? parsedAyahNumber : draft.ayahNumber,
       ayahText: draft.type === "ayah" ? ayahText : draft.ayahText,
       hadithText:
         draft.type === "hadith" ? draft.hadithText?.trim() : draft.hadithText,
       hadithSource:
-        draft.type === "hadith" ? draft.hadithSource?.trim() : draft.hadithSource,
+        draft.type === "hadith"
+          ? draft.hadithSource?.trim()
+          : draft.hadithSource,
     });
     setDraft(null);
     setIsEditing(false);
@@ -193,7 +215,9 @@ export default function NoteDetailScreen() {
             activeOpacity={0.8}
           >
             <ArrowRight size={17} color="#12220D" />
-            <Text className="font-plex-semibold text-sm text-[#12220D]">العودة</Text>
+            <Text className="font-plex-semibold text-sm text-[#12220D]">
+              العودة
+            </Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -202,10 +226,14 @@ export default function NoteDetailScreen() {
 
   const displayedNote = isEditing && draft ? draft : note;
   const noteType = getNoteType(displayedNote);
-  const quote = noteType === "ayah" ? displayedNote.ayahText : displayedNote.hadithText;
+  const quote =
+    noteType === "ayah" ? displayedNote.ayahText : displayedNote.hadithText;
 
   return (
-    <SafeAreaView className="flex-1 bg-light-bg dark:bg-dark-bg" edges={["top"]}>
+    <SafeAreaView
+      className="flex-1 bg-light-bg dark:bg-dark-bg"
+      edges={["top"]}
+    >
       <View
         pointerEvents="none"
         className="absolute -right-14 -top-10 h-56 w-56 rounded-full bg-brand-gold opacity-[0.08]"
@@ -216,7 +244,7 @@ export default function NoteDetailScreen() {
       />
       <KeyboardAvoidingView
         className="flex-1"
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <View className="mx-4 mt-2 flex-row items-center justify-between rounded-2xl border border-brand-gold-deep/25 bg-light-surface/70 px-4 py-3 dark:border-brand-gold/25 dark:bg-dark-surface/65">
           <TouchableOpacity
@@ -265,8 +293,9 @@ export default function NoteDetailScreen() {
         </View>
 
         <ScrollView
+          ref={scrollViewRef}
           className="flex-1 px-5 pt-5"
-          contentContainerStyle={{ paddingBottom: 44 }}
+          contentContainerStyle={{ paddingBottom: isEditing ? 220 : 44 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -284,7 +313,9 @@ export default function NoteDetailScreen() {
                     key={type}
                     onPress={() => selectType(type)}
                     className={`flex-1 items-center rounded-xl py-2.5 ${
-                      draft.type === type ? "bg-brand-gold-deep dark:bg-brand-gold" : ""
+                      draft.type === type
+                        ? "bg-brand-gold-deep dark:bg-brand-gold"
+                        : ""
                     }`}
                     activeOpacity={0.8}
                   >
@@ -321,7 +352,9 @@ export default function NoteDetailScreen() {
                     </TouchableOpacity>
                     <TextInput
                       value={
-                        draft.ayahNumber !== undefined ? String(draft.ayahNumber) : ""
+                        draft.ayahNumber !== undefined
+                          ? String(draft.ayahNumber)
+                          : ""
                       }
                       onChangeText={(value) =>
                         setDraft({
@@ -353,7 +386,9 @@ export default function NoteDetailScreen() {
                   </Text>
                   <TextInput
                     value={draft.hadithText ?? ""}
-                    onChangeText={(value) => setDraft({ ...draft, hadithText: value })}
+                    onChangeText={(value) =>
+                      setDraft({ ...draft, hadithText: value })
+                    }
                     multiline
                     placeholder="اكتب نص الحديث..."
                     placeholderTextColor="#6B7863"
@@ -366,7 +401,9 @@ export default function NoteDetailScreen() {
                   </Text>
                   <TextInput
                     value={draft.hadithSource ?? ""}
-                    onChangeText={(value) => setDraft({ ...draft, hadithSource: value })}
+                    onChangeText={(value) =>
+                      setDraft({ ...draft, hadithSource: value })
+                    }
                     placeholder="أدخل مصدر الحديث"
                     placeholderTextColor="#6B7863"
                     className="rounded-xl border border-brand-gold-deep/20 bg-white/40 px-3 py-3 font-plex text-sm text-right text-light-text dark:border-brand-gold/20 dark:bg-[#1B2E10]/40 dark:text-dark-text"
@@ -381,6 +418,11 @@ export default function NoteDetailScreen() {
               <TextInput
                 value={draft.text}
                 onChangeText={(value) => setDraft({ ...draft, text: value })}
+                onFocus={() => {
+                  setTimeout(() => {
+                    scrollViewRef.current?.scrollToEnd({ animated: true });
+                  }, 180);
+                }}
                 multiline
                 maxLength={500}
                 placeholder="اكتب تأملك هنا..."
@@ -443,7 +485,9 @@ export default function NoteDetailScreen() {
                   activeOpacity={0.8}
                 >
                   <Check size={17} color="#12220D" />
-                  <Text className="font-plex-bold text-sm text-[#12220D]">حفظ التعديلات</Text>
+                  <Text className="font-plex-bold text-sm text-[#12220D]">
+                    حفظ التعديلات
+                  </Text>
                 </TouchableOpacity>
               </View>
             </>
@@ -477,23 +521,20 @@ export default function NoteDetailScreen() {
                 <Text className="mb-3 font-plex-semibold text-sm text-brand-gold-deep dark:text-brand-gold">
                   تأملي
                 </Text>
-                <Text
-                  className="font-plex text-base leading-8 text-light-text dark:text-dark-text"
-                  style={{ writingDirection: "rtl", textAlign: "right" }}
-                >
+                <Text className="font-plex text-base leading-8 text-light-text dark:text-dark-text">
                   {note.text}
                 </Text>
               </View>
 
               {note.tags.length > 0 ? (
-                <View className="mb-5 flex-row flex-wrap justify-end gap-2">
+                <View className="mb-5 flex-row flex-wrap justify-start gap-2">
                   {note.tags.map((tag) => (
                     <View
                       key={tag.id}
                       className="rounded-full border border-brand-gold-deep/25 bg-brand-gold-deep/10 px-3 py-1.5 dark:border-brand-gold/25 dark:bg-brand-gold/10"
                     >
                       <Text className="font-plex-medium text-xs text-brand-gold-deep dark:text-brand-gold">
-                        #{tag.name}
+                        # {tag.name}
                       </Text>
                     </View>
                   ))}
@@ -501,12 +542,33 @@ export default function NoteDetailScreen() {
               ) : null}
 
               <View className="rounded-2xl border border-brand-gold-deep/15 bg-light-surface/45 p-4 dark:border-brand-gold/15 dark:bg-dark-surface/40">
-                <Text className="mb-2 font-plex text-xs text-light-muted dark:text-dark-muted">
-                  تاريخ الإنشاء: {formatDate(note.createdAt)}
-                </Text>
-                <Text className="font-plex text-xs text-light-muted dark:text-dark-muted">
-                  آخر تحديث: {formatDate(note.updatedAt)}
-                </Text>
+                <View className="flex-row items-stretch">
+                  <View className="flex-1 pr-3">
+                    <View className="mb-1.5 flex-row items-center gap-2">
+                      <CalendarDays size={16} color="#9C6D24" />
+                      <Text className="font-plex-medium text-xs text-light-muted dark:text-dark-muted">
+                        تاريخ الإنشاء
+                      </Text>
+                    </View>
+                    <Text className="font-plex text-xs leading-5 text-light-text dark:text-dark-text">
+                      {formatDate(note.createdAt)}
+                    </Text>
+                  </View>
+
+                  <View className="w-px bg-light-border/60 dark:bg-dark-border/60" />
+
+                  <View className="flex-1 pl-3">
+                    <View className="mb-1.5 flex-row items-center gap-2">
+                      <Clock3 size={16} color="#9C6D24" />
+                      <Text className="font-plex-medium text-xs text-light-muted dark:text-dark-muted">
+                        آخر تحديث
+                      </Text>
+                    </View>
+                    <Text className="font-plex text-xs leading-5 text-light-text dark:text-dark-text">
+                      {formatDate(note.updatedAt)}
+                    </Text>
+                  </View>
+                </View>
               </View>
             </>
           )}
@@ -551,7 +613,9 @@ export default function NoteDetailScreen() {
                 activeOpacity={0.8}
                 className="rounded-xl bg-brand-gold-deep px-4 py-3 dark:bg-brand-gold"
               >
-                <Text className="font-plex-bold text-sm text-[#12220D]">إضافة</Text>
+                <Text className="font-plex-bold text-sm text-[#12220D]">
+                  إضافة
+                </Text>
               </TouchableOpacity>
               <View className="flex-1 overflow-hidden rounded-xl border border-brand-gold-deep/25 bg-light-surface/65 dark:border-brand-gold/25 dark:bg-dark-surface/60">
                 <TextInput
@@ -572,7 +636,8 @@ export default function NoteDetailScreen() {
             </Text>
             <View className="flex-row flex-wrap justify-start gap-2">
               {["السكينة", "الذكر", "الصبر", "الدعاء", "الشكر"].map((tag) => {
-                const isSelected = draft?.tags.some((item) => item.name === tag) ?? false;
+                const isSelected =
+                  draft?.tags.some((item) => item.name === tag) ?? false;
                 return (
                   <TouchableOpacity
                     key={tag}
@@ -633,7 +698,9 @@ export default function NoteDetailScreen() {
                       ...draft,
                       surahName: item.surahName,
                       ayahNumber:
-                        item.surahName === draft.surahName ? draft.ayahNumber : undefined,
+                        item.surahName === draft.surahName
+                          ? draft.ayahNumber
+                          : undefined,
                     });
                     setSurahPickerVisible(false);
                   }}

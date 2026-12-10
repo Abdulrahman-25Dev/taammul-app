@@ -6,10 +6,25 @@ import { NoteWithTags } from "../types";
 
 export const HeroCard = ({ note }: { note: NoteWithTags }) => {
   const sourceText = note.ayahText || note.hadithText;
+  const noteType =
+    note.type ??
+    (note.ayahText || note.surahName || note.ayahNumber
+      ? "ayah"
+      : note.hadithText || note.hadithSource
+        ? "hadith"
+        : "reflection");
+  const reference =
+    noteType === "ayah"
+      ? [note.surahName, note.ayahNumber].filter(Boolean).join(" · ") || "آية"
+      : noteType === "hadith"
+        ? "حديث شريف"
+        : "خاطرة";
 
   return (
     <TouchableOpacity
-      onPress={() => router.push({ pathname: "/note/[id]", params: { id: note.id } })}
+      onPress={() =>
+        router.push({ pathname: "/note/[id]", params: { id: note.id } })
+      }
       activeOpacity={0.9}
       className="mx-1 mt-2 overflow-hidden rounded-3xl border border-brand-gold-deep/30 bg-white/70 px-6 py-7 dark:border-brand-gold/30 dark:bg-dark-surface/65"
     >
@@ -22,19 +37,18 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
           </Text>
         </View>
 
-        {(note.surahName || note.ayahNumber) && (
-          <Text className="text-light-muted dark:text-dark-muted text-xs font-plex-medium">
-            {note.surahName}
-            {note.surahName && note.ayahNumber ? " · " : ""}
-            {note.ayahNumber}
-          </Text>
-        )}
+        <Text
+          numberOfLines={1}
+          className="max-w-[45%] text-right text-light-muted dark:text-dark-muted text-xs font-plex-medium"
+        >
+          {reference}
+        </Text>
       </View>
 
       {/* نص الآية بخط المصحف ومساحة نفس مريحة */}
       {Boolean(sourceText) && (
         <View className="mb-5 border-b border-brand-gold/15 pb-5">
-          <Text className="text-center font-quran text-3xl leading-[58px] text-light-text dark:text-brand-gold">
+          <Text className="text-center font-quran text-2xl leading-[40px] text-light-text dark:text-brand-gold">
             {sourceText}
           </Text>
           {note.hadithSource ? (

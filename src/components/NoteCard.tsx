@@ -8,6 +8,20 @@ type NoteCardProps = {
 };
 
 export const NoteCard = ({ note, onPress }: NoteCardProps) => {
+  const noteType =
+    note.type ??
+    (note.ayahText || note.surahName || note.ayahNumber
+      ? "ayah"
+      : note.hadithText || note.hadithSource
+        ? "hadith"
+        : "reflection");
+  const reference =
+    noteType === "ayah"
+      ? [note.surahName, note.ayahNumber].filter(Boolean).join(" · ") || "آية"
+      : noteType === "hadith"
+        ? "حديث شريف"
+        : "خاطرة";
+
   const handlePress = () => {
     if (onPress) {
       onPress(note);
@@ -24,16 +38,12 @@ export const NoteCard = ({ note, onPress }: NoteCardProps) => {
       className="min-h-[140px] w-48 justify-between overflow-hidden rounded-2xl border border-light-border/50 bg-white/55 p-4 dark:border-brand-gold/20 dark:bg-dark-surface/45"
     >
       <View>
-        {(note.surahName || note.ayahNumber) && (
-          <Text
-            numberOfLines={1}
-            className="text-brand-gold-deep dark:text-brand-gold text-xs font-plex-semibold mb-2"
-          >
-            {note.surahName}
-            {note.surahName && note.ayahNumber ? " · " : ""}
-            {note.ayahNumber}
-          </Text>
-        )}
+        <Text
+          numberOfLines={1}
+          className="text-brand-gold-deep dark:text-brand-gold text-xs font-plex-semibold mb-2"
+        >
+          {reference}
+        </Text>
 
         <Text
           numberOfLines={3}

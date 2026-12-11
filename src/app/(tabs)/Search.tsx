@@ -10,6 +10,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { BookOpen, Search as SearchIcon, X } from "lucide-react-native";
+import { AmbientBackground } from "../../components/AmbientBackground";
 import { useNotesStore } from "../../store/useNotesStore";
 import { NoteType, NoteWithTags } from "../../types";
 
@@ -222,14 +223,7 @@ export default function Search() {
       className="flex-1 bg-light-bg dark:bg-[#12220D]"
       edges={["top"]}
     >
-      <View
-        pointerEvents="none"
-        className="absolute -right-14 -top-10 h-56 w-56 rounded-full bg-light-accent opacity-[0.07] dark:bg-[#E6C27A]"
-      />
-      <View
-        pointerEvents="none"
-        className="absolute bottom-16 -left-16 h-64 w-64 rounded-full bg-light-accent opacity-[0.05] dark:bg-[#E6C27A]"
-      />
+      <AmbientBackground />
 
       <ScrollView
         className="flex-1"

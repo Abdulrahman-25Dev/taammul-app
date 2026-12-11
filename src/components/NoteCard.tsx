@@ -55,7 +55,7 @@ export const NoteCard = ({ note, onPress }: NoteCardProps) => {
           <Text
             numberOfLines={3}
             ellipsizeMode="tail"
-            className={`mb-1 text-xs leading-5 text-light-text/90 dark:text-dark-text/90 ${noteType === "ayah" ? "font-quran" : "font-plex-medium"}`}
+            className={`mb-1 text-xs leading-5 text-brand-gold-deep dark:text-brand-gold ${noteType === "ayah" ? "font-quran" : "font-plex-medium"}`}
           >
             {sourceText}
           </Text>

@@ -27,6 +27,7 @@ import {
   Trash2,
   X,
 } from "lucide-react-native";
+import { AmbientBackground } from "../../components/AmbientBackground";
 import { useNotesStore } from "../../store/useNotesStore";
 import { getAllSurahs, getAyahText } from "../../services/quranService";
 import type { NoteType, NoteWithTags, Tag } from "../../types";
@@ -306,14 +307,7 @@ export default function NoteDetailScreen() {
       className="flex-1 bg-light-bg dark:bg-dark-bg"
       edges={["top"]}
     >
-      <View
-        pointerEvents="none"
-        className="absolute -right-14 -top-10 h-56 w-56 rounded-full bg-brand-gold opacity-[0.08]"
-      />
-      <View
-        pointerEvents="none"
-        className="absolute bottom-16 -left-16 h-64 w-64 rounded-full bg-brand-gold-deep opacity-[0.07]"
-      />
+      <AmbientBackground />
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : "height"}

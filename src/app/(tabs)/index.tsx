@@ -10,6 +10,7 @@ import {
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Heart, User } from "lucide-react-native";
+import { AmbientBackground } from "../../components/AmbientBackground";
 import { HeroCard } from "../../components/HeroCard";
 import { NoteCard } from "../../components/NoteCard";
 import { useNotesStore } from "../../store/useNotesStore";
@@ -38,14 +39,7 @@ export default function Index() {
       className="flex-1 bg-light-bg dark:bg-dark-bg"
       edges={["top"]}
     >
-      <View
-        pointerEvents="none"
-        className="absolute -top-10 -right-14 h-56 w-56 rounded-full bg-brand-gold opacity-10"
-      />
-      <View
-        pointerEvents="none"
-        className="absolute bottom-16 -left-16 h-64 w-64 rounded-full bg-brand-gold-deep opacity-10"
-      />
+      <AmbientBackground />
 
       {/* الهيدر: عنوان تأمل يمين وأيقونة الحساب يسار */}
       <View className="flex-row items-center justify-between px-5 pb-6 pt-6">

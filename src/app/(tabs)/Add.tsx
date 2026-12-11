@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
+import { AmbientBackground } from "../../components/AmbientBackground";
 import {
   X,
   Check,
@@ -164,14 +165,7 @@ export default function AddScreen() {
       className="flex-1 bg-light-bg dark:bg-dark-bg"
       edges={["top"]}
     >
-      <View
-        pointerEvents="none"
-        className="absolute -top-12 -right-14 h-56 w-56 rounded-full bg-brand-gold opacity-10"
-      />
-      <View
-        pointerEvents="none"
-        className="absolute bottom-16 -left-16 h-64 w-64 rounded-full bg-brand-gold-deep opacity-10"
-      />
+      <AmbientBackground />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1"

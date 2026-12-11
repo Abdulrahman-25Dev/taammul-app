@@ -23,6 +23,7 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react-native";
+import { AmbientBackground } from "../../components/AmbientBackground";
 import type { NoteType, NoteWithTags } from "../../types";
 import { useNotesStore } from "../../store/useNotesStore";
 
@@ -198,14 +199,7 @@ export default function ViewAll() {
       className="flex-1 bg-light-bg dark:bg-[#12220D]"
       edges={["top"]}
     >
-      <View
-        pointerEvents="none"
-        className="absolute -right-14 -top-10 h-56 w-56 rounded-full bg-brand-gold opacity-[0.08]"
-      />
-      <View
-        pointerEvents="none"
-        className="absolute bottom-16 -left-16 h-64 w-64 rounded-full bg-brand-gold-deep opacity-[0.07]"
-      />
+      <AmbientBackground />
       <View className="pb-3 pt-2">
         <View className="mx-4 mt-2 flex-row items-center justify-between rounded-2xl border border-brand-gold-deep/25 bg-light-surface/70 px-4 py-3 dark:border-brand-gold/25 dark:bg-dark-surface/65">
           <TouchableOpacity

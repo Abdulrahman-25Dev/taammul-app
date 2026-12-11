@@ -84,7 +84,7 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
           <Text
             numberOfLines={3}
             ellipsizeMode="tail"
-            className={`text-center text-2xl leading-[40px] text-light-text dark:text-brand-gold ${noteType === "ayah" ? "font-quran" : "font-plex"}`}
+            className={`text-center text-2xl leading-[40px] text-brand-gold-deep dark:text-brand-gold ${noteType === "ayah" ? "font-quran" : "font-plex"}`}
           >
             {sourceText}
           </Text>

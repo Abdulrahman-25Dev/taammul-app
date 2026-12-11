@@ -365,7 +365,7 @@ export default function AddScreen() {
                 />
               </View>
 
-              <Text className="text-light-muted dark:text-dark-muted text-xs font-plex mb-1.5">
+              <Text className="text-light-muted dark:text-dark-muted text-sm font-plex mb-1.5">
                 المصدر / التخريج (اختياري)
               </Text>
               <View className="overflow-hidden rounded-xl border border-brand-gold-deep/20 bg-light-surface/75 dark:border-brand-gold/20 dark:bg-[#1B2E10]/40">
@@ -401,7 +401,7 @@ export default function AddScreen() {
                 className="text-light-text dark:text-dark-text font-plex text-sm text-right leading-6 min-h-[110px]"
                 textAlignVertical="top"
               />
-              <Text className="text-light-muted/70 dark:text-dark-muted/70 text-xs font-plex mt-2">
+              <Text className="text-light-muted/70 dark:text-dark-muted/70 text-sm font-plex mt-2">
                 500 / {text.length}
               </Text>
             </View>
@@ -420,7 +420,7 @@ export default function AddScreen() {
                   activeOpacity={0.7}
                   className="flex-row items-center gap-1 rounded-full border border-brand-gold-deep/30 bg-brand-gold-deep/15 px-3 py-1.5 dark:border-brand-gold/30 dark:bg-brand-gold/15"
                 >
-                  <Text className="text-brand-gold-deep dark:text-brand-gold text-xs font-plex-medium">
+                  <Text className="text-brand-gold-deep dark:text-brand-gold text-sm font-plex-medium">
                     #{tag}
                   </Text>
                   <X size={12} color={isDark ? "#D6AF5E" : "#8A6D3B"} />
@@ -433,7 +433,7 @@ export default function AddScreen() {
                 className="flex-row items-center gap-1 rounded-full border border-dashed border-light-muted/60 px-3.5 py-1.5 dark:border-dark-muted/50"
               >
                 <Plus size={13} color={isDark ? "#A3B39C" : "#556B4E"} />
-                <Text className="text-light-muted dark:text-dark-muted text-xs font-plex-medium">
+                <Text className="text-light-muted dark:text-dark-muted text-sm font-plex-medium">
                   إضافة وسم
                 </Text>
               </TouchableOpacity>

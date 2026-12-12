@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import {
+  ArrowLeft,
   ArrowRight,
   Bell,
   BookOpen,
@@ -23,6 +24,7 @@ import {
   Info,
   Moon,
   Pencil,
+  Smartphone,
   Sun,
   UserRound,
 } from "lucide-react-native";
@@ -34,7 +36,7 @@ import type { NoteType } from "../types";
 const THEME_OPTIONS = [
   { value: "dark", label: "داكن", Icon: Moon },
   { value: "light", label: "فاتح", Icon: Sun },
-  { value: "system", label: "النظام", Icon: Cloud },
+  { value: "system", label: "النظام", Icon: Smartphone },
 ] as const satisfies readonly {
   value: AppTheme;
   label: string;
@@ -123,7 +125,7 @@ export default function SettingsScreen() {
             <ArrowRight size={20} color={isDark ? "#F8D299" : "#9C6D24"} />
           </Pressable>
           <Text className="font-plex-bold text-base text-light-text dark:text-dark-text">
-            البروفايل والإعدادات
+           الإعدادات
           </Text>
           <View className="w-9" />
         </View>
@@ -340,7 +342,7 @@ export default function SettingsScreen() {
           <Text className="flex-1 font-plex-medium text-sm text-light-text dark:text-dark-text">
             نسخ احتياطي (JSON)
           </Text>
-          <ArrowRight size={15} color="#9C6D24" />
+          <ArrowLeft size={15} color="#9C6D24" />
         </Pressable>
 
         <Pressable
@@ -357,7 +359,7 @@ export default function SettingsScreen() {
           <Text className="flex-1 font-plex-medium text-sm text-light-text dark:text-dark-text">
             حول التطبيق وسياسة الخصوصية
           </Text>
-          <ArrowRight size={15} color="#9C6D24" />
+          <ArrowLeft size={15} color="#9C6D24" />
         </Pressable>
 
         <Text className="mt-1 text-center font-plex text-xs text-light-muted dark:text-dark-muted">

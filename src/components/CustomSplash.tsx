@@ -1,0 +1,144 @@
+import { useEffect } from "react";
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
+import { BookOpen } from "lucide-react-native";
+import { AmbientBackground } from "./AmbientBackground";
+
+type CustomSplashProps = {
+  onFinish?: () => void;
+};
+
+export function CustomSplash({ onFinish }: CustomSplashProps) {
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      onFinish?.();
+    }, 2000);
+
+    return () => clearTimeout(timeout);
+  }, [onFinish]);
+
+  return (
+    <View style={styles.container}>
+      <AmbientBackground />
+      <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
+        <View style={styles.content}>
+          <Animated.View
+            entering={FadeIn.duration(750)}
+          >
+            <Animated.View
+              entering={ZoomIn.duration(750).withInitialValues({ scale: 0.94 })}
+              style={styles.logoFrame}
+            >
+              {/* Replace with the final logo image, e.g. require("../../assets/images/logo.png"). */}
+              <BookOpen color="#F8D299" size={48} strokeWidth={1.6} />
+            </Animated.View>
+          </Animated.View>
+
+          <Animated.View
+            entering={FadeIn.delay(120)
+              .duration(750)}
+          >
+            <Animated.View
+              entering={ZoomIn.delay(120)
+                .duration(750)
+                .withInitialValues({ scale: 0.97 })}
+              style={styles.titleGroup}
+            >
+              <Text style={styles.title}>تأمل</Text>
+
+              <View style={styles.divider}>
+                <View style={styles.dividerLine} />
+                <Text style={styles.dividerStar}>✦</Text>
+                <View style={styles.dividerLine} />
+              </View>
+
+              <Text style={styles.tagline}>مساحتك الهادئة لتدبّر الآيات</Text>
+            </Animated.View>
+          </Animated.View>
+        </View>
+
+        <View style={styles.loading}>
+          <ActivityIndicator color="#F8D299" size="small" />
+          <Text style={styles.loadingText}>جاري التهيئة...</Text>
+        </View>
+      </SafeAreaView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#0F1B09",
+  },
+  safeArea: {
+    flex: 1,
+  },
+  content: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 24,
+  },
+  logoFrame: {
+    width: 132,
+    height: 132,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 66,
+    borderWidth: 1,
+    borderColor: "rgba(248, 210, 153, 0.32)",
+    backgroundColor: "rgba(27, 46, 16, 0.28)",
+  },
+  titleGroup: {
+    alignItems: "center",
+    marginTop: 28,
+  },
+  title: {
+    color: "#F8D299",
+    fontSize: 40,
+    fontWeight: "700",
+    letterSpacing: 1,
+  },
+  divider: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginTop: 16,
+    marginBottom: 14,
+  },
+  dividerLine: {
+    width: 38,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: "rgba(248, 210, 153, 0.35)",
+  },
+  dividerStar: {
+    color: "rgba(248, 210, 153, 0.62)",
+    fontSize: 12,
+  },
+  tagline: {
+    color: "rgba(248, 210, 153, 0.76)",
+    fontSize: 16,
+    textAlign: "center",
+  },
+  loading: {
+    position: "absolute",
+    right: 0,
+    bottom: 24,
+    left: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+  },
+  loadingText: {
+    color: "rgba(248, 210, 153, 0.72)",
+    fontSize: 13,
+  },
+});

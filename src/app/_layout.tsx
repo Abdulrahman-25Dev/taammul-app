@@ -1,17 +1,22 @@
 import "./global.css";
 import { Stack } from "expo-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { I18nManager } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
 import { useFonts } from "expo-font";
+import { CustomSplash } from "../components/CustomSplash";
 import { useSettingsStore } from "../store/useSettingsStore";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const [customSplashFinished, setCustomSplashFinished] = useState(false);
   const [settingsHydrated, setSettingsHydrated] = useState(
     useSettingsStore.persist.hasHydrated(),
   );
+  const finishCustomSplash = useCallback(() => {
+    setCustomSplashFinished(true);
+  }, []);
 
   // تأكد من أسماء الخطوط لو غيرت اسمها في مجلد assets/fonts
   const [fontsLoaded] = useFonts({
@@ -43,6 +48,10 @@ export default function RootLayout() {
 
   if (!fontsLoaded || !settingsHydrated) {
     return null; // أو شاشة تحميل مبدئية
+  }
+
+  if (!customSplashFinished) {
+    return <CustomSplash onFinish={finishCustomSplash} />;
   }
 
   return (

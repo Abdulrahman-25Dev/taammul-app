@@ -23,18 +23,38 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
       : noteType === "hadith"
         ? "حديث شريف"
         : "خاطرة";
-  const shareText = [
-    noteType === "ayah" && sourceText
-      ? `قال الله تعالى:\n${sourceText}`
-      : sourceText,
-    noteType === "ayah"
-      ? [note.surahName, note.ayahNumber].filter(Boolean).join(" · ")
-      : note.hadithSource?.trim(),
-    note.text,
-    note.tags.map((tag) => `#${tag.name}`).join(" "),
-  ]
-    .filter(Boolean)
-    .join("\n\n");
+  const sourceReference =
+  noteType === "ayah"
+    ? [
+        note.surahName?.trim(),
+        note.ayahNumber ? `آية ${note.ayahNumber}` : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : note.hadithSource?.trim();
+
+const formattedSource = sourceText
+  ? noteType === "ayah"
+    ? `{${sourceText.trim()}}`
+    : `"${sourceText.trim()}"`
+  : null;
+
+const formattedTags =
+  note.tags.length > 0
+    ? note.tags.map((tag) => `#${tag.name.trim().replace(/\s+/g, "_")}`).join(" ")
+    : null;
+
+const shareText = [
+  noteType === "ayah" && formattedSource
+    ? `قال الله تعالى:\n${formattedSource}`
+    : formattedSource,
+  sourceReference ? `[${sourceReference}]` : null,
+  note.text?.trim() ? `✦ فائدة:\n${note.text.trim()}` : null,
+  formattedTags,
+  "— من تطبيق تأمّل",
+]
+  .filter(Boolean)
+  .join("\n\n");
 
   const handleShare = (event: { stopPropagation: () => void }) => {
     event.stopPropagation();

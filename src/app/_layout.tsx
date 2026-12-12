@@ -5,17 +5,28 @@ import { I18nManager } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
 import { useFonts } from "expo-font";
 import { CustomSplash } from "../components/CustomSplash";
+import { Onboarding } from "../components/Onboarding";
+import { storage } from "../lib/db";
 import { useSettingsStore } from "../store/useSettingsStore";
 
 SplashScreen.preventAutoHideAsync();
 
+const ONBOARDING_KEY = "@taammul:has_seen_onboarding";
+
 export default function RootLayout() {
   const [customSplashFinished, setCustomSplashFinished] = useState(false);
+  const [hasSeenOnboarding, setHasSeenOnboarding] = useState<boolean | null>(
+    null,
+  );
   const [settingsHydrated, setSettingsHydrated] = useState(
     useSettingsStore.persist.hasHydrated(),
   );
   const finishCustomSplash = useCallback(() => {
+    setHasSeenOnboarding(storage.getString(ONBOARDING_KEY) === "true");
     setCustomSplashFinished(true);
+  }, []);
+  const finishOnboarding = useCallback(() => {
+    setHasSeenOnboarding(true);
   }, []);
 
   // تأكد من أسماء الخطوط لو غيرت اسمها في مجلد assets/fonts
@@ -52,6 +63,14 @@ export default function RootLayout() {
 
   if (!customSplashFinished) {
     return <CustomSplash onFinish={finishCustomSplash} />;
+  }
+
+  if (hasSeenOnboarding === false) {
+    return <Onboarding onComplete={finishOnboarding} />;
+  }
+
+  if (hasSeenOnboarding === null) {
+    return null;
   }
 
   return (

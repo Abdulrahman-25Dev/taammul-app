@@ -1,14 +1,16 @@
 import { useEffect } from "react";
 import {
   ActivityIndicator,
+  Image,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
-import { BookOpen } from "lucide-react-native";
 import { AmbientBackground } from "./AmbientBackground";
+
+const splashIcon = require("../../assets/images/SplashIcon.png");
 
 type CustomSplashProps = {
   onFinish?: () => void;
@@ -32,11 +34,14 @@ export function CustomSplash({ onFinish }: CustomSplashProps) {
             entering={FadeIn.duration(750)}
           >
             <Animated.View
-              entering={ZoomIn.duration(750).withInitialValues({ scale: 0.94 })}
+              entering={FadeIn.duration(900)}
               style={styles.logoFrame}
             >
-              {/* Replace with the final logo image, e.g. require("../../assets/images/logo.png"). */}
-              <BookOpen color="#F8D299" size={48} strokeWidth={1.6} />
+              <Image
+                source={splashIcon}
+                resizeMode="contain"
+                style={styles.logoImage}
+              />
             </Animated.View>
           </Animated.View>
 
@@ -87,14 +92,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   logoFrame: {
-    width: 132,
-    height: 132,
+    width: 184,
+    height: 184,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 66,
-    borderWidth: 1,
-    borderColor: "rgba(248, 210, 153, 0.32)",
-    backgroundColor: "rgba(27, 46, 16, 0.28)",
+    borderRadius: 92,
+    borderWidth: 1.5,
+    borderColor: "rgba(248, 210, 153, 0.45)",
+    backgroundColor: "rgba(248, 210, 153, 0.04)",
+  },
+  logoImage: {
+    width: 234,
+    height: 234,
   },
   titleGroup: {
     alignItems: "center",

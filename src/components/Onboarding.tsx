@@ -14,6 +14,7 @@ import { storage } from "../lib/db";
 import { Feather, Shield, ShieldCheck } from "lucide-react-native";
 
 const ONBOARDING_KEY = "@taammul:has_seen_onboarding";
+const AUTH_MODE_KEY = "@taammul:auth_mode";
 const splashIcon = require("../../assets/images/SplashIcon.png");
 const viewabilityConfig = { itemVisiblePercentThreshold: 60 };
 
@@ -44,7 +45,7 @@ const slides = [
 type OnboardingSlide = (typeof slides)[number];
 
 type OnboardingProps = {
-  onComplete: () => void;
+  onComplete: (destination: "login" | "guest") => void;
 };
 
 export function Onboarding({ onComplete }: OnboardingProps) {
@@ -64,14 +65,17 @@ export function Onboarding({ onComplete }: OnboardingProps) {
     [],
   );
 
-  const completeOnboarding = () => {
+  const completeOnboarding = (destination: "login" | "guest") => {
     storage.set(ONBOARDING_KEY, "true");
-    onComplete();
+    if (destination === "guest") {
+      storage.set(AUTH_MODE_KEY, "guest");
+    }
+    onComplete(destination);
   };
 
   const advance = () => {
     if (activeIndex === slides.length - 1) {
-      completeOnboarding();
+      completeOnboarding("login");
       return;
     }
     listRef.current?.scrollToIndex({
@@ -133,7 +137,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
             {activeIndex < slides.length - 1 ? (
               <Pressable
                 accessibilityRole="button"
-                onPress={completeOnboarding}
+                onPress={() => completeOnboarding("guest")}
                 className="min-h-11 justify-center px-2"
               >
                 <Text className="font-plex-medium text-sm text-light-muted dark:text-dark-muted">
@@ -208,7 +212,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
 
             <Pressable
               accessibilityRole="button"
-              onPress={completeOnboarding}
+              onPress={() => completeOnboarding("guest")}
               className="mt-2 min-h-12 items-center justify-center px-5"
             >
               <Text className="font-plex-medium text-sm text-light-muted dark:text-dark-muted">

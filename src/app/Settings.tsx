@@ -171,13 +171,14 @@ export default function SettingsScreen() {
             </Text>
           </View>
           <Pressable
-            onPress={() => Alert.alert("المزامنة السحابية قادمة قريباً")}
+            onPress={() => router.push("/Register")}
             accessibilityRole="button"
+            accessibilityLabel="إنشاء حساب للمزامنة السحابية"
             className="min-h-12 w-full flex-row items-center justify-center gap-2 rounded-xl bg-brand-gold-deep px-4 dark:bg-brand-gold"
           >
             <Cloud size={17} color={isDark ? "#12220D" : "#F5F8F4"} />
             <Text className="text-center font-plex-semibold text-sm text-dark-text dark:text-[#12220D]">
-              تسجيل الدخول للمزامنة السحابية
+              إنشاء حساب للمزامنة السحابية
             </Text>
           </Pressable>
         </View>

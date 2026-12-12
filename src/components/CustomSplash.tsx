@@ -1,11 +1,5 @@
 import { useEffect } from "react";
-import {
-  ActivityIndicator,
-  Image,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Image, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
 import { AmbientBackground } from "./AmbientBackground";
@@ -30,9 +24,7 @@ export function CustomSplash({ onFinish }: CustomSplashProps) {
       <AmbientBackground />
       <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
         <View style={styles.content}>
-          <Animated.View
-            entering={FadeIn.duration(750)}
-          >
+          <Animated.View entering={FadeIn.duration(750)}>
             <Animated.View
               entering={FadeIn.duration(900)}
               style={styles.logoFrame}
@@ -45,10 +37,7 @@ export function CustomSplash({ onFinish }: CustomSplashProps) {
             </Animated.View>
           </Animated.View>
 
-          <Animated.View
-            entering={FadeIn.delay(120)
-              .duration(750)}
-          >
+          <Animated.View entering={FadeIn.delay(120).duration(750)}>
             <Animated.View
               entering={ZoomIn.delay(120)
                 .duration(750)
@@ -63,7 +52,9 @@ export function CustomSplash({ onFinish }: CustomSplashProps) {
                 <View style={styles.dividerLine} />
               </View>
 
-              <Text style={styles.tagline}>مساحتك الهادئة لتدبّر الآيات</Text>
+              <Text style={styles.tagline}>
+                {"مساحتك الهادئة لتدبّر الآيات\n والأحاديث"}
+              </Text>
             </Animated.View>
           </Animated.View>
         </View>

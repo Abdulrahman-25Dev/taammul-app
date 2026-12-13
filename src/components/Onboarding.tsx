@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AmbientBackground } from "./AmbientBackground";
 import { storage } from "../lib/db";
-import { Feather, Shield, ShieldCheck } from "lucide-react-native";
+import { Feather, ShieldCheck } from "lucide-react-native";
 
 const ONBOARDING_KEY = "@taammul:has_seen_onboarding";
 const AUTH_MODE_KEY = "@taammul:auth_mode";
@@ -82,15 +82,6 @@ export function Onboarding({ onComplete }: OnboardingProps) {
       index: activeIndex + 1,
       animated: true,
     });
-  };
-
-  const goBack = () => {
-    if (activeIndex > 0) {
-      listRef.current?.scrollToIndex({
-        index: activeIndex - 1,
-        animated: true,
-      });
-    }
   };
 
   const renderSlide = ({ item }: { item: OnboardingSlide }) => (

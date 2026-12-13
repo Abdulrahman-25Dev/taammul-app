@@ -1,4 +1,4 @@
-import { Share, View, Text, TouchableOpacity } from "react-native";
+import { Alert, Share, View, Text, TouchableOpacity } from "react-native";
 import { router } from "expo-router";
 import { Heart, Share2 } from "lucide-react-native";
 import { TagChip } from "./TagChip";
@@ -9,6 +9,14 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
   const favoriteNoteIds = useNotesStore((state) => state.favoriteNoteIds);
   const toggleFavorite = useNotesStore((state) => state.toggleFavorite);
   const isFavorite = favoriteNoteIds.includes(note.id);
+  const handleToggleFavorite = async () => {
+    try {
+      await toggleFavorite(note.id);
+    } catch (error) {
+      console.error("Failed to update note favorite state.", error);
+      Alert.alert("خطأ", "تعذر تحديث المفضلة. حاول مرة أخرى.");
+    }
+  };
   const sourceText = note.ayahText || note.hadithText;
   const noteType =
     note.type ??
@@ -137,7 +145,7 @@ const shareText = [
           <TouchableOpacity
             onPress={(event) => {
               event.stopPropagation();
-              toggleFavorite(note.id);
+              void handleToggleFavorite();
             }}
             activeOpacity={0.75}
             className={`min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border ${

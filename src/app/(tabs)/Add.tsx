@@ -122,7 +122,7 @@ export default function AddScreen() {
     setTags((prev) => prev.filter((_, idx) => idx !== indexToRemove));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!text.trim()) {
       Alert.alert("تنبيه", "فضلاً اكتب نص التأمل أو الفائدة أولاً.");
       return;
@@ -134,7 +134,7 @@ export default function AddScreen() {
     }
 
     try {
-      addNote({
+      await addNote({
         text: text.trim(),
         type,
         surahName: type === "ayah" ? surahName : undefined,

@@ -163,14 +163,19 @@ export default function NoteDetailScreen() {
     }
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!note) return;
-    deleteNote(note.id);
-    setDeleteAlertVisible(false);
-    router.back();
+    try {
+      await deleteNote(note.id);
+      setDeleteAlertVisible(false);
+      router.back();
+    } catch (error) {
+      console.error("Failed to delete note.", error);
+      setValidationAlertMessage("تعذر حذف التأمل. حاول مرة أخرى.");
+    }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!note || !draft) return;
     if (!draft.text.trim()) {
       setValidationAlertMessage("فضلاً اكتب نص التأمل أو الفائدة أولاً.");
@@ -194,25 +199,41 @@ export default function NoteDetailScreen() {
       }
     }
 
-    updateNote(note.id, {
-      ...draft,
-      id: note.id,
-      text: draft.text.trim(),
-      type: draft.type,
-      tags: draft.tags,
-      surahName:
-        draft.type === "ayah" ? selectedSurah?.surahName : draft.surahName,
-      ayahNumber: draft.type === "ayah" ? parsedAyahNumber : draft.ayahNumber,
-      ayahText: draft.type === "ayah" ? ayahText : draft.ayahText,
-      hadithText:
-        draft.type === "hadith" ? draft.hadithText?.trim() : draft.hadithText,
-      hadithSource:
-        draft.type === "hadith"
-          ? draft.hadithSource?.trim()
-          : draft.hadithSource,
-    });
-    setDraft(null);
-    setIsEditing(false);
+    try {
+      await updateNote(note.id, {
+        ...draft,
+        id: note.id,
+        text: draft.text.trim(),
+        type: draft.type,
+        tags: draft.tags,
+        surahName:
+          draft.type === "ayah" ? selectedSurah?.surahName : draft.surahName,
+        ayahNumber:
+          draft.type === "ayah" ? parsedAyahNumber : draft.ayahNumber,
+        ayahText: draft.type === "ayah" ? ayahText : draft.ayahText,
+        hadithText:
+          draft.type === "hadith" ? draft.hadithText?.trim() : draft.hadithText,
+        hadithSource:
+          draft.type === "hadith"
+            ? draft.hadithSource?.trim()
+            : draft.hadithSource,
+      });
+      setDraft(null);
+      setIsEditing(false);
+    } catch (error) {
+      console.error("Failed to update note.", error);
+      setValidationAlertMessage("تعذر حفظ التعديلات. حاول مرة أخرى.");
+    }
+  };
+
+  const handleToggleFavorite = async () => {
+    if (!note) return;
+    try {
+      await toggleFavorite(note.id);
+    } catch (error) {
+      console.error("Failed to update note favorite state.", error);
+      setValidationAlertMessage("تعذر تحديث المفضلة. حاول مرة أخرى.");
+    }
   };
 
   const addTag = () => {
@@ -271,7 +292,7 @@ export default function NoteDetailScreen() {
   const noteActions = (
     <View className="mt-4 flex-row justify-end gap-2">
       <TouchableOpacity
-        onPress={() => toggleFavorite(note.id)}
+        onPress={() => void handleToggleFavorite()}
         accessibilityRole="button"
         accessibilityState={{ selected: isFavorite }}
         accessibilityLabel={

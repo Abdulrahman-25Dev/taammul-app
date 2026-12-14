@@ -38,7 +38,8 @@
       ],
       "expo-sharing",
       "expo-secure-store",
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -7,8 +7,6 @@ import {
   Pressable,
   Share,
   ScrollView,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
   useColorScheme,
@@ -32,6 +30,11 @@ import { useNotesStore } from "../../store/useNotesStore";
 import { getAllSurahs, getAyahText } from "../../services/quranService";
 import type { NoteType, NoteWithTags, Tag } from "../../types";
 import { CustomAlert } from "../../components/CustomAlert";
+import {
+  ResponsiveText as Text,
+  ResponsiveTextInput as TextInput,
+} from "../../components/ResponsiveText";
+import { useResponsive } from "../../constants/responsive";
 
 const SURAHS = getAllSurahs();
 const TYPE_LABELS: Record<NoteType, string> = {
@@ -70,6 +73,7 @@ function createTag(name: string): Tag {
 }
 
 export default function NoteDetailScreen() {
+  const responsive = useResponsive();
   const isDark = useColorScheme() === "dark";
   const { id } = useLocalSearchParams<{ id: string }>();
   const notes = useNotesStore((state) => state.notes);
@@ -264,10 +268,10 @@ export default function NoteDetailScreen() {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-light-bg px-6 dark:bg-dark-bg">
         <View className="w-full items-center rounded-3xl border border-brand-gold-deep/25 bg-light-surface/70 p-6 dark:border-brand-gold/25 dark:bg-dark-surface/65">
-          <Text className="mb-2 text-center font-plex-bold text-lg text-light-text dark:text-dark-text">
+          <Text size="large" className="mb-2 text-center font-plex-bold text-lg text-light-text dark:text-dark-text">
             لم يتم العثور على التأمل
           </Text>
-          <Text className="mb-5 text-center font-plex text-sm leading-6 text-light-muted dark:text-dark-muted">
+          <Text size="small" lineHeight={24} className="mb-5 text-center font-plex text-sm leading-6 text-light-muted dark:text-dark-muted">
             ربما تم حذف هذا التأمل أو أن الرابط غير صالح.
           </Text>
           <TouchableOpacity
@@ -276,7 +280,7 @@ export default function NoteDetailScreen() {
             activeOpacity={0.8}
           >
             <ArrowRight size={17} color="#12220D" />
-            <Text className="font-plex-semibold text-sm text-[#12220D]">
+            <Text size="small" className="font-plex-semibold text-sm text-[#12220D]">
               العودة
             </Text>
           </TouchableOpacity>
@@ -333,7 +337,19 @@ export default function NoteDetailScreen() {
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        <View className="mx-4 mt-2 flex-row items-center justify-between rounded-2xl border border-brand-gold-deep/25 bg-light-surface/70 px-4 py-3 dark:border-brand-gold/25 dark:bg-dark-surface/65">
+        <View
+          style={{
+            width: Math.max(
+              0,
+              Math.min(
+                responsive.width - 32,
+                responsive.maxContentWidth ?? responsive.width - 32,
+              ),
+            ),
+            alignSelf: "center",
+          }}
+          className="mt-2 flex-row items-center justify-between rounded-2xl border border-brand-gold-deep/25 bg-light-surface/70 px-4 py-3 dark:border-brand-gold/25 dark:bg-dark-surface/65"
+        >
           <TouchableOpacity
             onPress={() => router.back()}
             accessibilityRole="button"
@@ -343,7 +359,7 @@ export default function NoteDetailScreen() {
           >
             <ArrowRight size={20} color="#9C6D24" />
           </TouchableOpacity>
-          <Text className="font-plex-bold text-base text-light-text dark:text-dark-text">
+          <Text size="body" className="font-plex-bold text-base text-light-text dark:text-dark-text">
             {isEditing ? "تعديل التأمل" : "تفاصيل التأمل"}
           </Text>
           {isEditing ? (
@@ -381,13 +397,21 @@ export default function NoteDetailScreen() {
 
         <ScrollView
           ref={scrollViewRef}
-          className="flex-1 px-5 pt-5"
-          contentContainerStyle={{ paddingBottom: isEditing ? 220 : 44 }}
+          className="flex-1 pt-5"
+          style={{
+            maxWidth: responsive.maxContentWidth,
+            alignSelf: "center",
+            width: "100%",
+          }}
+          contentContainerStyle={{
+            paddingHorizontal: responsive.scaled(20),
+            paddingBottom: responsive.scaled(isEditing ? 220 : 44),
+          }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
           <View className="mb-5 self-start rounded-full border border-brand-gold-deep/30 bg-brand-gold-deep/10 px-3 py-1.5 dark:border-brand-gold/30 dark:bg-brand-gold/10">
-            <Text className="font-plex-semibold text-xs text-brand-gold-deep dark:text-brand-gold">
+            <Text size="caption" className="font-plex-semibold text-xs text-brand-gold-deep dark:text-brand-gold">
               {TYPE_LABELS[noteType]}
             </Text>
           </View>
@@ -407,6 +431,7 @@ export default function NoteDetailScreen() {
                     activeOpacity={0.8}
                   >
                     <Text
+                      size="small"
                       className={`font-plex-semibold text-sm ${
                         draft.type === type
                           ? "text-[#F5F8F4] dark:text-[#12220D]"
@@ -421,7 +446,7 @@ export default function NoteDetailScreen() {
 
               {draft.type === "ayah" ? (
                 <View className="mb-5 rounded-2xl border border-brand-gold-deep/25 bg-light-surface/65 p-4 dark:border-brand-gold/25 dark:bg-dark-surface/55">
-                  <Text className="mb-3 font-plex-semibold text-sm text-light-text dark:text-dark-text">
+                  <Text size="small" className="mb-3 font-plex-semibold text-sm text-light-text dark:text-dark-text">
                     مرجع الآية
                   </Text>
                   <View className="flex-row gap-3">
@@ -430,14 +455,15 @@ export default function NoteDetailScreen() {
                       className="flex-1 flex-row-reverse items-center justify-between rounded-xl border border-brand-gold-deep/20 bg-light-surface/75 px-3.5 py-3 dark:border-brand-gold/20 dark:bg-[#1B2E10]/40"
                       activeOpacity={0.8}
                     >
-                      <Text className="font-plex-medium text-sm text-light-text dark:text-dark-text">
+                      <Text size="small" className="font-plex-medium text-sm text-light-text dark:text-dark-text">
                         {selectedSurah?.surahName ?? "اختر السورة"}
                       </Text>
-                      <Text className="font-plex text-xs text-brand-gold-deep dark:text-brand-gold">
+                      <Text size="caption" className="font-plex text-xs text-brand-gold-deep dark:text-brand-gold">
                         السورة
                       </Text>
                     </TouchableOpacity>
                     <TextInput
+                      size="small"
                       value={
                         draft.ayahNumber !== undefined
                           ? String(draft.ayahNumber)
@@ -457,6 +483,8 @@ export default function NoteDetailScreen() {
                   </View>
                   {resolvedAyahText || draft.ayahText ? (
                     <Text
+                      size="quote"
+                      lineHeight={36}
                       className="mt-4 text-center font-quran text-xl leading-9 text-brand-gold-deep dark:text-brand-gold"
                       style={{ writingDirection: "rtl" }}
                     >
@@ -468,10 +496,12 @@ export default function NoteDetailScreen() {
 
               {draft.type === "hadith" ? (
                 <View className="mb-5 rounded-2xl border border-brand-gold-deep/25 bg-light-surface/65 p-4 dark:border-brand-gold/25 dark:bg-dark-surface/55">
-                  <Text className="mb-2 font-plex-semibold text-sm text-light-text dark:text-dark-text">
+                  <Text size="small" className="mb-2 font-plex-semibold text-sm text-light-text dark:text-dark-text">
                     نص الحديث
                   </Text>
                   <TextInput
+                    size="small"
+                    lineHeight={24}
                     value={draft.hadithText ?? ""}
                     onChangeText={(value) =>
                       setDraft({ ...draft, hadithText: value })
@@ -483,10 +513,11 @@ export default function NoteDetailScreen() {
                     textAlignVertical="top"
                     style={{ writingDirection: "rtl" }}
                   />
-                  <Text className="mb-2 font-plex-medium text-xs text-light-muted dark:text-dark-muted">
+                  <Text size="caption" className="mb-2 font-plex-medium text-xs text-light-muted dark:text-dark-muted">
                     المصدر / التخريج
                   </Text>
                   <TextInput
+                    size="small"
                     value={draft.hadithSource ?? ""}
                     onChangeText={(value) =>
                       setDraft({ ...draft, hadithSource: value })
@@ -499,10 +530,12 @@ export default function NoteDetailScreen() {
                 </View>
               ) : null}
 
-              <Text className="mb-2 font-plex-semibold text-sm text-light-text dark:text-dark-text">
+              <Text size="small" className="mb-2 font-plex-semibold text-sm text-light-text dark:text-dark-text">
                 نص التأمل / الفائدة
               </Text>
               <TextInput
+                size="small"
+                lineHeight={28}
                 value={draft.text}
                 onChangeText={(value) => setDraft({ ...draft, text: value })}
                 onFocus={() => {
@@ -519,7 +552,7 @@ export default function NoteDetailScreen() {
                 style={{ writingDirection: "rtl" }}
               />
 
-              <Text className="mb-2 font-plex-semibold text-sm text-light-text dark:text-dark-text">
+              <Text size="small" className="mb-2 font-plex-semibold text-sm text-light-text dark:text-dark-text">
                 الوسوم
               </Text>
               <View className="mb-6 flex-row flex-wrap gap-2">
@@ -536,7 +569,7 @@ export default function NoteDetailScreen() {
                     activeOpacity={0.75}
                   >
                     <X size={12} color="#9C6D24" />
-                    <Text className="font-plex-medium text-xs text-brand-gold-deep dark:text-brand-gold">
+                    <Text size="caption" className="font-plex-medium text-xs text-brand-gold-deep dark:text-brand-gold">
                       #{tag.name}
                     </Text>
                   </TouchableOpacity>
@@ -550,7 +583,7 @@ export default function NoteDetailScreen() {
                   accessibilityLabel="فتح إضافة وسم"
                 >
                   <Plus size={17} color="#9C6D24" />
-                  <Text className="font-plex-medium text-sm text-brand-gold-deep dark:text-brand-gold">
+                  <Text size="small" className="font-plex-medium text-sm text-brand-gold-deep dark:text-brand-gold">
                     إضافة وسم
                   </Text>
                 </TouchableOpacity>
@@ -562,7 +595,7 @@ export default function NoteDetailScreen() {
                   className="flex-1 items-center rounded-xl border border-brand-gold-deep/30 py-3 dark:border-brand-gold/30"
                   activeOpacity={0.8}
                 >
-                  <Text className="font-plex-semibold text-sm text-light-text dark:text-dark-text">
+                  <Text size="small" className="font-plex-semibold text-sm text-light-text dark:text-dark-text">
                     إلغاء
                   </Text>
                 </TouchableOpacity>
@@ -572,7 +605,7 @@ export default function NoteDetailScreen() {
                   activeOpacity={0.8}
                 >
                   <Check size={17} color={isDark ? "#12220D" : "#F5F8F4"} />
-                  <Text className="font-plex-bold text-sm text-[#F5F8F4] dark:text-[#12220D]">
+                  <Text size="small" className="font-plex-bold text-sm text-[#F5F8F4] dark:text-[#12220D]">
                     حفظ التعديلات
                   </Text>
                 </TouchableOpacity>
@@ -583,11 +616,13 @@ export default function NoteDetailScreen() {
               {quote ? (
                 <View className="mb-5 rounded-2xl border border-brand-gold-deep/20 bg-light-surface/65 p-5 dark:border-brand-gold/20 dark:bg-dark-surface/55">
                   {noteType === "ayah" ? (
-                    <Text className="mb-2 text-center font-plex-medium text-sm text-light-muted dark:text-dark-muted">
+                    <Text size="small" className="mb-2 text-center font-plex-medium text-sm text-light-muted dark:text-dark-muted">
                       قال الله تعالى:
                     </Text>
                   ) : null}
                   <Text
+                    size="quote"
+                    lineHeight={40}
                     className={`text-center text-xl leading-10 text-brand-gold-deep dark:text-brand-gold ${
                       noteType === "ayah" ? "font-quran" : "font-plex"
                     }`}
@@ -596,13 +631,13 @@ export default function NoteDetailScreen() {
                     {quote}
                   </Text>
                   {noteType === "ayah" && note.surahName ? (
-                    <Text className="mt-3 text-center font-plex-medium text-xs text-light-muted dark:text-dark-muted">
+                    <Text size="caption" className="mt-3 text-center font-plex-medium text-xs text-light-muted dark:text-dark-muted">
                       {note.surahName}
                       {note.ayahNumber ? ` : ${note.ayahNumber}` : ""}
                     </Text>
                   ) : null}
                   {noteType === "hadith" && note.hadithSource ? (
-                    <Text className="mt-3 text-center font-plex-medium text-xs text-light-muted dark:text-dark-muted">
+                    <Text size="caption" className="mt-3 text-center font-plex-medium text-xs text-light-muted dark:text-dark-muted">
                       {note.hadithSource}
                     </Text>
                   ) : null}
@@ -611,10 +646,10 @@ export default function NoteDetailScreen() {
               ) : null}
 
               <View className="mb-5 rounded-2xl border border-brand-gold-deep/20 bg-light-surface/65 p-5 dark:border-brand-gold/20 dark:bg-dark-surface/55">
-                <Text className="mb-3 font-plex-semibold text-sm text-brand-gold-deep dark:text-brand-gold">
+                <Text size="small" className="mb-3 font-plex-semibold text-sm text-brand-gold-deep dark:text-brand-gold">
                   تأملي
                 </Text>
-                <Text className="font-plex text-base leading-8 text-light-text dark:text-dark-text">
+                <Text size="body" lineHeight={32} className="font-plex text-base leading-8 text-light-text dark:text-dark-text">
                   {note.text}
                 </Text>
                 {!quote ? noteActions : null}
@@ -627,7 +662,7 @@ export default function NoteDetailScreen() {
                       key={tag.id}
                       className="rounded-full border border-brand-gold-deep/25 bg-brand-gold-deep/10 px-3 py-1.5 dark:border-brand-gold/25 dark:bg-brand-gold/10"
                     >
-                      <Text className="font-plex-medium text-xs text-brand-gold-deep dark:text-brand-gold">
+                      <Text size="caption" className="font-plex-medium text-xs text-brand-gold-deep dark:text-brand-gold">
                         # {tag.name}
                       </Text>
                     </View>
@@ -640,11 +675,11 @@ export default function NoteDetailScreen() {
                   <View className="flex-1 pr-3">
                     <View className="mb-1.5 flex-row items-center gap-2">
                       <CalendarDays size={16} color="#9C6D24" />
-                      <Text className="font-plex-medium text-xs text-light-muted dark:text-dark-muted">
+                      <Text size="caption" className="font-plex-medium text-xs text-light-muted dark:text-dark-muted">
                         تاريخ الإنشاء
                       </Text>
                     </View>
-                    <Text className="font-plex text-xs leading-5 text-light-text dark:text-dark-text">
+                    <Text size="caption" lineHeight={20} className="font-plex text-xs leading-5 text-light-text dark:text-dark-text">
                       {formatDate(note.createdAt)}
                     </Text>
                   </View>
@@ -654,11 +689,11 @@ export default function NoteDetailScreen() {
                   <View className="flex-1 pl-3">
                     <View className="mb-1.5 flex-row items-center gap-2">
                       <Clock3 size={16} color="#9C6D24" />
-                      <Text className="font-plex-medium text-xs text-light-muted dark:text-dark-muted">
+                      <Text size="caption" className="font-plex-medium text-xs text-light-muted dark:text-dark-muted">
                         آخر تحديث
                       </Text>
                     </View>
-                    <Text className="font-plex text-xs leading-5 text-light-text dark:text-dark-text">
+                    <Text size="caption" lineHeight={20} className="font-plex text-xs leading-5 text-light-text dark:text-dark-text">
                       {formatDate(note.updatedAt)}
                     </Text>
                   </View>
@@ -687,7 +722,7 @@ export default function NoteDetailScreen() {
           />
           <View className="rounded-3xl border border-brand-gold-deep/30 bg-light-bg p-5 dark:border-brand-gold/30 dark:bg-dark-bg">
             <View className="mb-5 flex-row items-center justify-between">
-              <Text className="font-plex-bold text-base text-light-text dark:text-dark-text">
+              <Text size="body" className="font-plex-bold text-base text-light-text dark:text-dark-text">
                 إضافة وسم
               </Text>
               <TouchableOpacity
@@ -707,12 +742,13 @@ export default function NoteDetailScreen() {
                 activeOpacity={0.8}
                 className="rounded-xl bg-brand-gold-deep px-4 py-3 dark:bg-brand-gold"
               >
-                <Text className="font-plex-bold text-sm text-[#12220D]">
+                <Text size="small" className="font-plex-bold text-sm text-[#12220D]">
                   إضافة
                 </Text>
               </TouchableOpacity>
               <View className="flex-1 overflow-hidden rounded-xl border border-brand-gold-deep/25 bg-light-surface/65 dark:border-brand-gold/25 dark:bg-dark-surface/60">
                 <TextInput
+                  size="small"
                   value={newTag}
                   onChangeText={setNewTag}
                   autoFocus
@@ -725,7 +761,7 @@ export default function NoteDetailScreen() {
               </View>
             </View>
 
-            <Text className="mb-2 mt-5 font-plex-semibold text-sm text-light-text dark:text-dark-text">
+            <Text size="small" className="mb-2 mt-5 font-plex-semibold text-sm text-light-text dark:text-dark-text">
               اقتراحات سريعة:
             </Text>
             <View className="flex-row flex-wrap justify-start gap-2">
@@ -744,6 +780,7 @@ export default function NoteDetailScreen() {
                     }`}
                   >
                     <Text
+                      size="caption"
                       className={`font-plex-medium text-xs ${
                         isSelected
                           ? "text-[#12220D]"
@@ -769,7 +806,7 @@ export default function NoteDetailScreen() {
         <View className="flex-1 justify-center bg-black/50 px-6 py-10">
           <View className="max-h-full overflow-hidden rounded-3xl border border-brand-gold-deep/25 bg-light-bg dark:border-brand-gold/25 dark:bg-dark-bg">
             <View className="flex-row items-center justify-between border-b border-brand-gold-deep/15 px-5 py-4 dark:border-brand-gold/15">
-              <Text className="font-plex-bold text-base text-light-text dark:text-dark-text">
+              <Text size="body" className="font-plex-bold text-base text-light-text dark:text-dark-text">
                 اختر السورة
               </Text>
               <TouchableOpacity
@@ -801,10 +838,10 @@ export default function NoteDetailScreen() {
                   className="flex-row-reverse items-center justify-between border-b border-brand-gold-deep/10 px-5 py-3.5 dark:border-brand-gold/10"
                   activeOpacity={0.75}
                 >
-                  <Text className="font-plex text-sm text-light-muted dark:text-dark-muted">
+                  <Text size="small" className="font-plex text-sm text-light-muted dark:text-dark-muted">
                     {item.ayahCount} آية
                   </Text>
-                  <Text className="font-plex-medium text-sm text-light-text dark:text-dark-text">
+                  <Text size="small" className="font-plex-medium text-sm text-light-text dark:text-dark-text">
                     {item.surahNumber}. {item.surahName}
                   </Text>
                 </TouchableOpacity>

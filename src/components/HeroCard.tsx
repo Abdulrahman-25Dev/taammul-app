@@ -1,11 +1,14 @@
-import { Alert, Share, View, Text, TouchableOpacity } from "react-native";
+import { Alert, Share, View, TouchableOpacity } from "react-native";
 import { router } from "expo-router";
 import { Heart, Share2 } from "lucide-react-native";
 import { TagChip } from "./TagChip";
 import { NoteWithTags } from "../types";
 import { useNotesStore } from "../store/useNotesStore";
+import { ResponsiveText as Text } from "./ResponsiveText";
+import { useResponsive } from "../constants/responsive";
 
 export const HeroCard = ({ note }: { note: NoteWithTags }) => {
+  const responsive = useResponsive();
   const favoriteNoteIds = useNotesStore((state) => state.favoriteNoteIds);
   const toggleFavorite = useNotesStore((state) => state.toggleFavorite);
   const isFavorite = favoriteNoteIds.includes(note.id);
@@ -82,18 +85,23 @@ const shareText = [
         router.push({ pathname: "/note/[id]", params: { id: note.id } })
       }
       activeOpacity={0.9}
+      style={{
+        paddingHorizontal: responsive.scaled(24),
+        paddingVertical: responsive.scaled(28),
+      }}
       className="mx-1 mt-2 overflow-hidden rounded-3xl border border-brand-gold-deep/30 bg-light-surface/80 px-6 py-7 dark:border-brand-gold/30 dark:bg-dark-surface/65"
     >
       {/* الترويسة العلوية: علامة تدبر خفيفة ومرجع الآية */}
       <View className="flex-row items-center justify-between mb-5">
         <View className="flex-row items-center gap-2">
           <View className="w-1.5 h-5 rounded-full bg-brand-gold" />
-          <Text className="text-brand-gold-deep dark:text-brand-gold text-sm font-plex-semibold">
+          <Text size="small" className="text-brand-gold-deep dark:text-brand-gold text-sm font-plex-semibold">
             تأملي الأخير
           </Text>
         </View>
 
         <Text
+          size="caption"
           numberOfLines={1}
           className="max-w-[45%] text-right text-light-muted dark:text-dark-muted text-xs font-plex-medium"
         >
@@ -105,11 +113,13 @@ const shareText = [
       {Boolean(sourceText) && (
         <View className="mb-5 border-b border-brand-gold/15 pb-5">
           {noteType === "ayah" ? (
-            <Text className="mb-2 text-center font-plex-medium text-sm text-light-muted dark:text-dark-muted">
+            <Text size="small" className="mb-2 text-center font-plex-medium text-sm text-light-muted dark:text-dark-muted">
               قال الله تعالى:
             </Text>
           ) : null}
           <Text
+            size="title"
+            lineHeight={40}
             numberOfLines={3}
             ellipsizeMode="tail"
             className={`text-center text-2xl leading-[40px] text-brand-gold-deep dark:text-brand-gold ${noteType === "ayah" ? "font-quran" : "font-plex"}`}
@@ -117,7 +127,7 @@ const shareText = [
             {sourceText}
           </Text>
           {note.hadithSource ? (
-            <Text className="mt-2 text-center font-plex text-xs text-light-muted dark:text-dark-muted">
+            <Text size="caption" className="mt-2 text-center font-plex text-xs text-light-muted dark:text-dark-muted">
               {note.hadithSource}
             </Text>
           ) : null}
@@ -126,6 +136,8 @@ const shareText = [
 
       {/* نص التأمل */}
       <Text
+        size="body"
+        lineHeight={32}
         numberOfLines={2}
         ellipsizeMode="tail"
         className="text-light-text text-center dark:text-dark-text text-base font-plex leading-8 mb-6"

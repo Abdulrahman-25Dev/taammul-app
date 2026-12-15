@@ -1,8 +1,10 @@
 import { useEffect } from "react";
-import { ActivityIndicator, Image, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
 import { AmbientBackground } from "./AmbientBackground";
+import { ResponsiveText as Text } from "./ResponsiveText";
+import { useResponsive } from "../constants/responsive";
 
 const splashIcon = require("../../assets/images/SplashIcon.png");
 
@@ -11,6 +13,8 @@ type CustomSplashProps = {
 };
 
 export function CustomSplash({ onFinish }: CustomSplashProps) {
+  const responsive = useResponsive();
+
   useEffect(() => {
     const timeout = setTimeout(() => {
       onFinish?.();
@@ -27,12 +31,25 @@ export function CustomSplash({ onFinish }: CustomSplashProps) {
           <Animated.View entering={FadeIn.duration(750)}>
             <Animated.View
               entering={FadeIn.duration(900)}
-              style={styles.logoFrame}
+              style={[
+                styles.logoFrame,
+                {
+                  width: responsive.scaled(184),
+                  height: responsive.scaled(184),
+                  borderRadius: responsive.scaled(92),
+                },
+              ]}
             >
               <Image
                 source={splashIcon}
                 resizeMode="contain"
-                style={styles.logoImage}
+                style={[
+                  styles.logoImage,
+                  {
+                    width: responsive.scaled(234),
+                    height: responsive.scaled(234),
+                  },
+                ]}
               />
             </Animated.View>
           </Animated.View>
@@ -44,15 +61,15 @@ export function CustomSplash({ onFinish }: CustomSplashProps) {
                 .withInitialValues({ scale: 0.97 })}
               style={styles.titleGroup}
             >
-              <Text style={styles.title}>تأمل</Text>
+              <Text size="brand" style={styles.title}>تأمل</Text>
 
               <View style={styles.divider}>
                 <View style={styles.dividerLine} />
-                <Text style={styles.dividerStar}>✦</Text>
+                <Text size="caption" style={styles.dividerStar}>✦</Text>
                 <View style={styles.dividerLine} />
               </View>
 
-              <Text style={styles.tagline}>
+              <Text size="body" style={styles.tagline}>
                 {"مساحتك الهادئة لتدبّر الآيات\n والأحاديث"}
               </Text>
             </Animated.View>
@@ -61,7 +78,7 @@ export function CustomSplash({ onFinish }: CustomSplashProps) {
 
         <View style={styles.loading}>
           <ActivityIndicator color="#F8D299" size="small" />
-          <Text style={styles.loadingText}>جاري التهيئة...</Text>
+          <Text size="caption" style={styles.loadingText}>جاري التهيئة...</Text>
         </View>
       </SafeAreaView>
     </View>

@@ -4,8 +4,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  Text,
-  TextInput,
   View,
 } from "react-native";
 import { router } from "expo-router";
@@ -13,6 +11,11 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Eye, EyeOff, Lock, Mail, User } from "lucide-react-native";
 import { AmbientBackground } from "../components/AmbientBackground";
 import { CustomAlert } from "../components/CustomAlert";
+import {
+  ResponsiveText as Text,
+  ResponsiveTextInput as TextInput,
+} from "../components/ResponsiveText";
+import { useResponsive } from "../constants/responsive";
 
 type AlertState = {
   title: string;
@@ -20,6 +23,7 @@ type AlertState = {
 };
 
 export default function Register() {
+  const responsive = useResponsive();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -58,24 +62,34 @@ export default function Register() {
         >
           <ScrollView
             className="flex-1"
+            style={{
+              maxWidth: responsive.maxContentWidth,
+              alignSelf: "center",
+              width: "100%",
+            }}
             contentContainerStyle={{ flexGrow: 1, paddingBottom: 96 }}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
-            <View className="flex-1 justify-center px-6 py-8">
+            <View
+              style={{ maxWidth: 560, width: "100%", alignSelf: "center" }}
+              className="flex-1 justify-center px-6 py-8"
+            >
               <View className="mb-8">
-                <Text className="mb-3 text-center font-plex-bold text-3xl leading-10 text-[#F8D299]">
+                <Text size="heading" lineHeight={40} className="mb-3 text-center font-plex-bold text-3xl leading-10 text-[#F8D299]">
                   ابدأ رحلتك مع تأمل
                 </Text>
-                <Text className="text-center font-plex text-base leading-7 text-[#F8D299]/70">
+                <Text size="body" lineHeight={28} className="text-center font-plex text-base leading-7 text-[#F8D299]/70">
                   أنشئ حساباً لحفظ خواطرك وتدبّراتك بأمان
                 </Text>
               </View>
 
               <View className="gap-4">
-                <View className="h-14 flex-row items-center rounded-2xl border border-[#F8D299]/25 bg-light-surface/75 px-4 dark:bg-[#0A1206]/45">
+                <View className="min-h-14 flex-row items-center rounded-2xl border border-[#F8D299]/25 bg-light-surface/75 px-4 dark:bg-[#0A1206]/45">
                   <User color="#E7B973" size={20} />
                   <TextInput
+                    size="body"
+                    lineHeight={24}
                     value={name}
                     onChangeText={setName}
                     placeholder="الاسم الكامل"
@@ -88,9 +102,11 @@ export default function Register() {
                   />
                 </View>
 
-                <View className="h-14 flex-row items-center rounded-2xl border border-[#F8D299]/25 bg-light-surface/75 px-4 dark:bg-[#0A1206]/45">
+                <View className="min-h-14 flex-row items-center rounded-2xl border border-[#F8D299]/25 bg-light-surface/75 px-4 dark:bg-[#0A1206]/45">
                   <Mail color="#E7B973" size={20} />
                   <TextInput
+                    size="body"
+                    lineHeight={24}
                     value={email}
                     onChangeText={setEmail}
                     placeholder="البريد الإلكتروني"
@@ -105,9 +121,11 @@ export default function Register() {
                   />
                 </View>
 
-                <View className="h-14 flex-row items-center rounded-2xl border border-[#F8D299]/25 bg-light-surface/75 px-4 dark:bg-[#0A1206]/45">
+                <View className="min-h-14 flex-row items-center rounded-2xl border border-[#F8D299]/25 bg-light-surface/75 px-4 dark:bg-[#0A1206]/45">
                   <Lock color="#E7B973" size={20} />
                   <TextInput
+                    size="body"
+                    lineHeight={24}
                     value={password}
                     onChangeText={setPassword}
                     placeholder="كلمة المرور"
@@ -144,9 +162,11 @@ export default function Register() {
                   </Pressable>
                 </View>
 
-                <View className="h-14 flex-row items-center rounded-2xl border border-[#F8D299]/25 bg-light-surface/75 px-4 dark:bg-[#0A1206]/45">
+                <View className="min-h-14 flex-row items-center rounded-2xl border border-[#F8D299]/25 bg-light-surface/75 px-4 dark:bg-[#0A1206]/45">
                   <Lock color="#E7B973" size={20} />
                   <TextInput
+                    size="body"
+                    lineHeight={24}
                     value={confirmPassword}
                     onChangeText={setConfirmPassword}
                     placeholder="تأكيد كلمة المرور"
@@ -173,7 +193,7 @@ export default function Register() {
                 onPress={submitRegistration}
                 className="mt-7 min-h-14 items-center justify-center rounded-2xl bg-[#F8D299] px-5"
               >
-                <Text className="font-plex-bold text-base text-[#0A1206]">
+                <Text size="body" className="font-plex-bold text-base text-[#0A1206]">
                   إنشاء الحساب
                 </Text>
               </Pressable>
@@ -183,9 +203,9 @@ export default function Register() {
                 onPress={() => router.replace("/Login")}
                 className="mt-5 min-h-12 items-center justify-center px-2"
               >
-                <Text className="text-center font-plex-medium text-sm text-[#F8D299]/85">
+                <Text size="small" className="text-center font-plex-medium text-sm text-[#F8D299]/85">
                   لديك حساب بالفعل؟{" "}
-                  <Text className="font-plex-bold text-[#E7B973]">
+                  <Text size="small" className="font-plex-bold text-[#E7B973]">
                     سجّل الدخول
                   </Text>
                 </Text>

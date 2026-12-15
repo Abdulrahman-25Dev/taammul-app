@@ -4,7 +4,6 @@ import {
   Modal,
   Pressable,
   ScrollView,
-  Text,
   TouchableOpacity,
   View,
   useColorScheme,
@@ -26,6 +25,8 @@ import {
 import { AmbientBackground } from "../../components/AmbientBackground";
 import type { NoteType, NoteWithTags } from "../../types";
 import { useNotesStore } from "../../store/useNotesStore";
+import { ResponsiveText as Text } from "../../components/ResponsiveText";
+import { useResponsive } from "../../constants/responsive";
 
 type Category = "all" | NoteType;
 type SortOrder = "newest" | "oldest" | "surah";
@@ -88,12 +89,13 @@ function NoteListCard({
     >
       <View className="mb-3 flex-row items-center justify-between gap-3">
         <View className="rounded-full bg-brand-gold-deep/10 px-3 py-1 dark:bg-[#E6C27A]/15">
-          <Text className="font-plex-semibold text-xs text-brand-gold-deep dark:text-[#F8D299]">
+          <Text size="caption" className="font-plex-semibold text-xs text-brand-gold-deep dark:text-[#F8D299]">
             {TYPE_LABELS[note.type ?? "reflection"]}
           </Text>
         </View>
         <View className="min-w-0 flex-1 flex-row items-center justify-end gap-1.5">
           <Text
+            size="caption"
             numberOfLines={1}
             className="shrink font-plex-medium text-xs text-light-muted dark:text-dark-muted"
           >
@@ -105,6 +107,8 @@ function NoteListCard({
 
       {quote ? (
         <Text
+          size="body"
+          lineHeight={28}
           numberOfLines={3}
           ellipsizeMode="tail"
           className={`mb-2 text-base leading-7 text-light-text dark:text-dark-text ${note.type === "ayah" ? "font-quran" : "font-plex-medium"}`}
@@ -113,6 +117,8 @@ function NoteListCard({
         </Text>
       ) : null}
       <Text
+        size="small"
+        lineHeight={24}
         numberOfLines={2}
         ellipsizeMode="tail"
         className="font-plex text-sm leading-6 text-light-muted dark:text-dark-muted"
@@ -124,6 +130,7 @@ function NoteListCard({
         <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-2 gap-y-1">
           {note.tags.slice(0, 3).map((tag) => (
             <Text
+              size="overline"
               key={tag.id}
               numberOfLines={1}
               className="max-w-[120px] font-plex-medium text-[11px] text-brand-gold-deep dark:text-[#E6C27A]"
@@ -132,12 +139,13 @@ function NoteListCard({
             </Text>
           ))}
           {note.tags.length > 3 ? (
-            <Text className="font-plex text-[11px] text-light-muted dark:text-dark-muted">
+            <Text size="overline" className="font-plex text-[11px] text-light-muted dark:text-dark-muted">
               +{note.tags.length - 3}
             </Text>
           ) : null}
         </View>
         <Text
+          size="overline"
           className="shrink-0 font-plex text-[11px]"
           style={{ color: mutedColor }}
         >
@@ -149,6 +157,7 @@ function NoteListCard({
 }
 
 export default function ViewAll() {
+  const responsive = useResponsive();
   const isDark = useColorScheme() === "dark";
   const insets = useSafeAreaInsets();
   const notes = useNotesStore((state) => state.notes);
@@ -200,7 +209,14 @@ export default function ViewAll() {
       edges={["top"]}
     >
       <AmbientBackground />
-      <View className="pb-3 pt-2">
+      <View
+        style={{
+          maxWidth: responsive.maxContentWidth,
+          alignSelf: "center",
+          width: "100%",
+        }}
+        className="pb-3 pt-2"
+      >
         <View className="mx-4 mt-2 flex-row items-center justify-between rounded-2xl border border-brand-gold-deep/25 bg-light-surface/70 px-4 py-3 dark:border-brand-gold/25 dark:bg-dark-surface/65">
           <TouchableOpacity
             onPress={() => router.back()}
@@ -214,13 +230,14 @@ export default function ViewAll() {
 
           <View className="min-w-0 flex-1 flex-row items-center justify-center gap-2 px-2">
             <Text
+              size="body"
               numberOfLines={1}
               className="font-plex-bold text-base text-light-text dark:text-dark-text"
             >
               جميع التأملات
             </Text>
             <View className="min-w-[30px] items-center rounded-full bg-[#E6C27A] px-2 py-1">
-              <Text className="font-plex-bold text-xs text-[#12220D]">
+              <Text size="caption" className="font-plex-bold text-xs text-[#12220D]">
                 {filteredNotes.length.toLocaleString("en-US")}
               </Text>
             </View>
@@ -245,9 +262,9 @@ export default function ViewAll() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{
             gap: 8,
-            paddingHorizontal: 20,
-            paddingTop: 16,
-            paddingBottom: 4,
+            paddingHorizontal: responsive.scaled(20),
+            paddingTop: responsive.scaled(16),
+            paddingBottom: responsive.scaled(4),
           }}
         >
           {CATEGORIES.map((item) => {
@@ -271,6 +288,7 @@ export default function ViewAll() {
                 }`}
               >
                 <Text
+                  size="small"
                   className={`font-plex-semibold text-sm ${
                     active
                       ? "text-[#12220D]"
@@ -286,14 +304,19 @@ export default function ViewAll() {
       </View>
 
       <FlatList
+        style={{
+          maxWidth: responsive.maxContentWidth,
+          alignSelf: "center",
+          width: "100%",
+        }}
         data={filteredNotes}
         keyExtractor={(item, index) => `${item.id || "note"}-${index}`}
         renderItem={({ item }) => <NoteListCard note={item} isDark={isDark} />}
         contentContainerStyle={{
           flexGrow: 1,
-          paddingHorizontal: 16,
-          paddingTop: 8,
-          paddingBottom: 128,
+          paddingHorizontal: responsive.scaled(16),
+          paddingTop: responsive.scaled(8),
+          paddingBottom: responsive.scaled(128),
         }}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
@@ -301,10 +324,10 @@ export default function ViewAll() {
             <View className="mb-4 h-14 w-14 items-center justify-center rounded-full bg-[#E6C27A]/15">
               <Feather size={25} color={isDark ? "#F8D299" : "#9C6D24"} />
             </View>
-            <Text className="mb-2 text-center font-plex-bold text-lg text-light-text dark:text-dark-text">
+            <Text size="large" className="mb-2 text-center font-plex-bold text-lg text-light-text dark:text-dark-text">
               لا توجد تأملات هنا بعد
             </Text>
-            <Text className="mb-5 text-center font-plex text-sm leading-6 text-light-muted dark:text-dark-muted">
+            <Text size="small" lineHeight={24} className="mb-5 text-center font-plex text-sm leading-6 text-light-muted dark:text-dark-muted">
               أضف آية أو حديثاً أو خاطرة لتجدها هنا.
             </Text>
             <TouchableOpacity
@@ -313,7 +336,7 @@ export default function ViewAll() {
               accessibilityRole="button"
               className="rounded-xl bg-[#E6C27A] px-5 py-3"
             >
-              <Text className="font-plex-bold text-sm text-[#12220D]">
+              <Text size="small" className="font-plex-bold text-sm text-[#12220D]">
                 إضافة تأمل
               </Text>
             </TouchableOpacity>
@@ -338,7 +361,7 @@ export default function ViewAll() {
           >
             <View className="mb-5 flex-row items-center justify-between">
               <View className="flex-row items-center gap-3">
-                <Text className="font-plex-bold text-lg text-[#F5F8F4]">
+                <Text size="large" className="font-plex-bold text-lg text-[#F5F8F4]">
                   ترتيب وتصفية
                 </Text>
                 {hasCustomOptions ? (
@@ -349,7 +372,7 @@ export default function ViewAll() {
                     }}
                     accessibilityRole="button"
                   >
-                    <Text className="font-plex-medium text-xs text-[#F8D299]">
+                    <Text size="caption" className="font-plex-medium text-xs text-[#F8D299]">
                       إعادة ضبط
                     </Text>
                   </TouchableOpacity>
@@ -366,7 +389,7 @@ export default function ViewAll() {
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false}>
-              <Text className="mb-2 font-plex-semibold text-sm text-[#B8C6B3]">
+              <Text size="small" className="mb-2 font-plex-semibold text-sm text-[#B8C6B3]">
                 ترتيب حسب
               </Text>
               {sortOptions.map((option) => {
@@ -384,6 +407,7 @@ export default function ViewAll() {
                     }`}
                   >
                     <Text
+                      size="small"
                       className={`font-plex-medium text-sm ${
                         active ? "text-[#F8D299]" : "text-[#F5F8F4]"
                       }`}
@@ -405,7 +429,7 @@ export default function ViewAll() {
 
               <View className="my-3 h-px bg-white/10" />
               <View className="mb-3 flex-row items-center justify-between">
-                <Text className="font-plex-semibold text-sm text-[#B8C6B3]">
+                <Text size="small" className="font-plex-semibold text-sm text-[#B8C6B3]">
                   تصفية حسب الوسم
                 </Text>
               </View>
@@ -427,6 +451,7 @@ export default function ViewAll() {
                       >
                         {active ? <Check size={13} color="#12220D" /> : null}
                         <Text
+                          size="caption"
                           className={`font-plex-medium text-xs ${
                             active ? "text-[#12220D]" : "text-[#D2DCCF]"
                           }`}
@@ -438,7 +463,7 @@ export default function ViewAll() {
                   })}
                 </View>
               ) : (
-                <Text className="pb-2 font-plex text-xs text-[#B8C6B3]">
+                <Text size="caption" className="pb-2 font-plex text-xs text-[#B8C6B3]">
                   لا توجد وسوم لهذه الفئة.
                 </Text>
               )}
@@ -449,7 +474,7 @@ export default function ViewAll() {
               activeOpacity={0.8}
               className="mt-4 items-center rounded-xl bg-[#E6C27A] py-3.5"
             >
-              <Text className="font-plex-bold text-sm text-[#12220D]">تم</Text>
+              <Text size="small" className="font-plex-bold text-sm text-[#12220D]">تم</Text>
             </TouchableOpacity>
           </Pressable>
         </Pressable>

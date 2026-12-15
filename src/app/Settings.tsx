@@ -8,8 +8,6 @@ import {
   ScrollView,
   Share,
   Switch,
-  Text,
-  TextInput,
   View,
   useColorScheme,
 } from "react-native";
@@ -32,6 +30,11 @@ import { AmbientBackground } from "../components/AmbientBackground";
 import { useNotesStore } from "../store/useNotesStore";
 import { useSettingsStore, type AppTheme } from "../store/useSettingsStore";
 import type { NoteType } from "../types";
+import {
+  ResponsiveText as Text,
+  ResponsiveTextInput as TextInput,
+} from "../components/ResponsiveText";
+import { useResponsive } from "../constants/responsive";
 
 const THEME_OPTIONS = [
   { value: "dark", label: "داكن", Icon: Moon },
@@ -58,6 +61,7 @@ function getNoteType(note: {
 }
 
 export default function SettingsScreen() {
+  const responsive = useResponsive();
   const isDark = useColorScheme() === "dark";
   const notes = useNotesStore((state) => state.notes);
   const loadNotes = useNotesStore((state) => state.loadNotes);
@@ -114,7 +118,14 @@ export default function SettingsScreen() {
   return (
     <View className="flex-1 bg-light-bg dark:bg-[#12220D]">
       <AmbientBackground />
-      <View className="px-4 pt-[54px]">
+      <View
+        style={{
+          maxWidth: responsive.maxContentWidth,
+          alignSelf: "center",
+          width: "100%",
+        }}
+        className="px-4 pt-[54px]"
+      >
         <View className="mx-0 flex-row items-center justify-between rounded-2xl border border-brand-gold-deep/25 bg-light-surface/70 px-4 py-3 dark:border-brand-gold/25 dark:bg-dark-surface/65">
           <Pressable
             onPress={() => router.back()}
@@ -124,7 +135,7 @@ export default function SettingsScreen() {
           >
             <ArrowRight size={20} color={isDark ? "#F8D299" : "#9C6D24"} />
           </Pressable>
-          <Text className="font-plex-bold text-base text-light-text dark:text-dark-text">
+          <Text size="body" className="font-plex-bold text-base text-light-text dark:text-dark-text">
            الإعدادات
           </Text>
           <View className="w-9" />
@@ -132,7 +143,15 @@ export default function SettingsScreen() {
       </View>
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingTop: 20, paddingBottom: 36 }}
+        style={{
+          maxWidth: responsive.maxContentWidth,
+          alignSelf: "center",
+          width: "100%",
+        }}
+        contentContainerStyle={{
+          paddingTop: responsive.scaled(20),
+          paddingBottom: responsive.scaled(36),
+        }}
         showsVerticalScrollIndicator={false}
       >
         <View className="mx-4 mb-4 rounded-2xl border border-brand-gold/20 bg-light-surface/85 p-4 dark:bg-[#1B2E10]/75">
@@ -142,12 +161,13 @@ export default function SettingsScreen() {
             </View>
             <View className="min-w-0 flex-1">
               <Text
+                size="small"
                 numberOfLines={1}
                 className="font-plex-semibold text-sm text-light-text dark:text-dark-text"
               >
                 {displayName}
               </Text>
-              <Text className="mt-1 font-plex text-xs text-light-muted dark:text-dark-muted">
+              <Text size="caption" className="mt-1 font-plex text-xs text-light-muted dark:text-dark-muted">
                 البريد الإلكتروني
               </Text>
             </View>
@@ -158,7 +178,7 @@ export default function SettingsScreen() {
               className="shrink-0 flex-row-reverse items-center gap-1.5 rounded-lg px-2 py-2"
             >
               <Pencil size={14} color={isDark ? "#E6C27A" : "#7C5618"} />
-              <Text className="font-plex-medium text-xs text-light-accent dark:text-brand-gold">
+              <Text size="caption" className="font-plex-medium text-xs text-light-accent dark:text-brand-gold">
                 تعديل
               </Text>
             </Pressable>
@@ -166,7 +186,7 @@ export default function SettingsScreen() {
           <View className="mb-4 h-px bg-light-border/70 dark:bg-brand-gold/15" />
           <View className="mb-4 flex-row items-center gap-2">
             <Cloud size={17} color={isDark ? "#E6C27A" : "#7C5618"} />
-            <Text className="font-plex-medium text-sm text-light-muted dark:text-dark-muted">
+            <Text size="small" className="font-plex-medium text-sm text-light-muted dark:text-dark-muted">
               محفوظ محلياً على هذا الجهاز
             </Text>
           </View>
@@ -177,7 +197,7 @@ export default function SettingsScreen() {
             className="min-h-12 w-full flex-row items-center justify-center gap-2 rounded-xl bg-brand-gold-deep px-4 dark:bg-brand-gold"
           >
             <Cloud size={17} color={isDark ? "#12220D" : "#F5F8F4"} />
-            <Text className="text-center font-plex-semibold text-sm text-dark-text dark:text-[#12220D]">
+            <Text size="small" className="text-center font-plex-semibold text-sm text-dark-text dark:text-[#12220D]">
               إنشاء حساب للمزامنة السحابية
             </Text>
           </Pressable>
@@ -200,10 +220,11 @@ export default function SettingsScreen() {
               accessibilityLabel="إغلاق تعديل الاسم"
             />
             <View className="rounded-2xl border border-brand-gold-deep/25 bg-light-surface p-5 dark:border-brand-gold/25 dark:bg-[#1B2E10]">
-              <Text className="mb-4 font-plex-bold text-base text-light-text dark:text-dark-text">
+              <Text size="body" className="mb-4 font-plex-bold text-base text-light-text dark:text-dark-text">
                 تعديل الاسم
               </Text>
               <TextInput
+                size="small"
                 value={nameDraft}
                 onChangeText={setNameDraft}
                 autoFocus
@@ -219,7 +240,7 @@ export default function SettingsScreen() {
                   onPress={() => setNameModalVisible(false)}
                   className="min-h-11 flex-1 items-center justify-center rounded-xl border border-light-border dark:border-brand-gold/20"
                 >
-                  <Text className="font-plex-medium text-sm text-light-text dark:text-dark-text">
+                  <Text size="small" className="font-plex-medium text-sm text-light-text dark:text-dark-text">
                     إلغاء
                   </Text>
                 </Pressable>
@@ -227,7 +248,7 @@ export default function SettingsScreen() {
                   onPress={saveDisplayName}
                   className="min-h-11 flex-1 items-center justify-center rounded-xl bg-brand-gold-deep dark:bg-brand-gold"
                 >
-                  <Text className="font-plex-semibold text-sm text-[#F5F8F4] dark:text-[#12220D]">
+                  <Text size="small" className="font-plex-semibold text-sm text-[#F5F8F4] dark:text-[#12220D]">
                     حفظ
                   </Text>
                 </Pressable>
@@ -239,7 +260,7 @@ export default function SettingsScreen() {
         <View className="mx-4 mb-4 rounded-2xl border border-brand-gold/20 bg-light-surface/85 p-4 dark:bg-[#1B2E10]/75">
           <View className="mb-3 flex-row items-center gap-2">
             <BookOpen size={17} color="#E6C27A" />
-            <Text className="font-plex-semibold text-sm text-light-text dark:text-dark-text">
+            <Text size="small" className="font-plex-semibold text-sm text-light-text dark:text-dark-text">
               إحصاءات التأمل
             </Text>
           </View>
@@ -254,10 +275,10 @@ export default function SettingsScreen() {
                 key={item.label}
                 className="min-h-[72px] flex-1 basis-[45%] items-start justify-center rounded-xl border border-brand-gold/10 bg-[#12220D]/[0.04] px-3 py-2 dark:bg-[#12220D]/45"
               >
-                <Text className="font-plex-bold text-xl text-brand-gold-deep dark:text-[#E6C27A]">
+                <Text size="quote" className="font-plex-bold text-xl text-brand-gold-deep dark:text-[#E6C27A]">
                   {item.count}
                 </Text>
-                <Text className="mt-0.5 font-plex text-[11px] text-light-muted dark:text-dark-muted">
+                <Text size="overline" className="mt-0.5 font-plex text-[11px] text-light-muted dark:text-dark-muted">
                   {item.label}
                 </Text>
               </View>
@@ -266,10 +287,10 @@ export default function SettingsScreen() {
         </View>
 
         <View className="mx-4 mb-4 rounded-2xl border border-brand-gold/20 bg-light-surface/85 p-4 dark:bg-[#1B2E10]/75">
-          <Text className="mb-3 font-plex-semibold text-sm text-light-text dark:text-dark-text">
+          <Text size="small" className="mb-3 font-plex-semibold text-sm text-light-text dark:text-dark-text">
             التفضيلات
           </Text>
-          <Text className="mb-2 font-plex-medium text-xs text-light-muted dark:text-dark-muted">
+          <Text size="caption" className="mb-2 font-plex-medium text-xs text-light-muted dark:text-dark-muted">
             المظهر والسمات
           </Text>
           <View className="mb-4 flex-row gap-2">
@@ -301,6 +322,7 @@ export default function SettingsScreen() {
                     }
                   />
                   <Text
+                    size="caption"
                     className={`font-plex-medium text-xs ${
                       isSelected
                         ? "text-light-accent dark:text-[#E6C27A]"
@@ -317,7 +339,7 @@ export default function SettingsScreen() {
           <View className="flex-row items-center justify-between border-t border-brand-gold/10 pt-3">
             <View className="flex-row items-center gap-2">
               <Bell size={17} color="#E6C27A" />
-              <Text className="font-plex-medium text-sm text-light-text dark:text-dark-text">
+              <Text size="small" className="font-plex-medium text-sm text-light-text dark:text-dark-text">
                 تنبيهات التدبر اليومي
               </Text>
             </View>
@@ -340,7 +362,7 @@ export default function SettingsScreen() {
           className="mx-4 mb-4 min-h-12 flex-row items-center gap-3 rounded-2xl border border-brand-gold/20 bg-light-surface/75 px-4 dark:bg-[#1B2E10]/65"
         >
           <Feather size={17} color="#E6C27A" />
-          <Text className="flex-1 font-plex-medium text-sm text-light-text dark:text-dark-text">
+          <Text size="small" className="flex-1 font-plex-medium text-sm text-light-text dark:text-dark-text">
             نسخ احتياطي (JSON)
           </Text>
           <ArrowLeft size={15} color="#9C6D24" />
@@ -357,13 +379,13 @@ export default function SettingsScreen() {
           className="mx-4 mb-4 min-h-12 flex-row items-center gap-3 rounded-2xl border border-brand-gold/20 bg-light-surface/75 px-4 dark:bg-[#1B2E10]/65"
         >
           <Info size={17} color="#E6C27A" />
-          <Text className="flex-1 font-plex-medium text-sm text-light-text dark:text-dark-text">
+          <Text size="small" className="flex-1 font-plex-medium text-sm text-light-text dark:text-dark-text">
             حول التطبيق وسياسة الخصوصية
           </Text>
           <ArrowLeft size={15} color="#9C6D24" />
         </Pressable>
 
-        <Text className="mt-1 text-center font-plex text-xs text-light-muted dark:text-dark-muted">
+        <Text size="caption" className="mt-1 text-center font-plex text-xs text-light-muted dark:text-dark-muted">
           تأمل • الإصدار 1.0.0
         </Text>
       </ScrollView>

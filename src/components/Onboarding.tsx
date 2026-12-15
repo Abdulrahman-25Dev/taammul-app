@@ -3,15 +3,15 @@ import {
   FlatList,
   Image,
   Pressable,
-  Text,
   View,
-  useWindowDimensions,
   type FlatListProps,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AmbientBackground } from "./AmbientBackground";
 import { storage } from "../lib/db";
 import { Feather, ShieldCheck } from "lucide-react-native";
+import { ResponsiveText as Text } from "./ResponsiveText";
+import { useResponsive } from "../constants/responsive";
 
 const ONBOARDING_KEY = "@taammul:has_seen_onboarding";
 const AUTH_MODE_KEY = "@taammul:auth_mode";
@@ -49,7 +49,8 @@ type OnboardingProps = {
 };
 
 export function Onboarding({ onComplete }: OnboardingProps) {
-  const { width } = useWindowDimensions();
+  const responsive = useResponsive();
+  const { width } = responsive;
   const slideWidth = width - 48;
   const listRef = useRef<FlatList<OnboardingSlide>>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -89,31 +90,47 @@ export function Onboarding({ onComplete }: OnboardingProps) {
       style={{ width: slideWidth }}
       className="flex-1 items-center justify-center px-8"
     >
-      <View className="mb-9 h-[190px] w-[190px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#F8D299]/45 bg-[#F8D299]/[0.06]">
+      <View
+        style={{
+          width: responsive.scaled(190),
+          height: responsive.scaled(190),
+          marginBottom: responsive.scaled(36),
+        }}
+        className="mb-9 h-[190px] w-[190px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#F8D299]/45 bg-[#F8D299]/[0.06]"
+      >
         {item.icon === "logo" ? (
           <Image
             source={splashIcon}
             resizeMode="contain"
+            style={{
+              width: responsive.scaled(234),
+              height: responsive.scaled(234),
+            }}
             className="h-[234px] w-[234px]"
           />
         ) : item.icon === "feather" ? (
           <>
-            <Feather size={96} color="#F8D299"
+            <Feather size={responsive.scaled(96)} color="#F8D299"
             />
             <View className="absolute right-10 top-10 h-1.5 w-1.5 rounded-full bg-[#F8D299]" />
             <View className="absolute left-9 top-16 h-1 w-1 rounded-full bg-[#E7B973]" />
             <View className="absolute bottom-10 right-14 h-1 w-1 rounded-full bg-[#E7B973]" />
           </>
         ) : (
-          <ShieldCheck size={96} color="#F8D299"
+          <ShieldCheck size={responsive.scaled(96)} color="#F8D299"
           />
         )}
       </View>
 
-      <Text className="mb-4 text-center font-plex-bold text-2xl leading-10 text-light-accent dark:text-[#F8D299]">
+      <Text size="title" lineHeight={40} className="mb-4 text-center font-plex-bold text-2xl leading-10 text-light-accent dark:text-[#F8D299]">
         {item.title}
       </Text>
-      <Text className="max-w-[420px] text-center font-plex text-base leading-8 text-light-muted dark:text-dark-muted">
+      <Text
+        size="body"
+        lineHeight={32}
+        style={{ maxWidth: responsive.scaled(420) }}
+        className="max-w-[420px] text-center font-plex text-base leading-8 text-light-muted dark:text-dark-muted"
+      >
         {item.description}
       </Text>
     </View>
@@ -131,7 +148,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
                 onPress={() => completeOnboarding("guest")}
                 className="min-h-11 justify-center px-2"
               >
-                <Text className="font-plex-medium text-sm text-light-muted dark:text-dark-muted">
+                <Text size="small" className="font-plex-medium text-sm text-light-muted dark:text-dark-muted">
                   تخطي
                 </Text>
               </Pressable>
@@ -195,7 +212,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
                 onPress={advance}
                 className="min-h-14 flex-1 items-center justify-center rounded-2xl bg-[#F8D299] px-6"
               >
-                <Text className="font-plex-bold text-base text-[#12230B]">
+                <Text size="body" className="font-plex-bold text-base text-[#12230B]">
                   {activeIndex === slides.length - 1 ? "ابدأ رحلتك" : "التالي"}
                 </Text>
               </Pressable>
@@ -206,7 +223,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
               onPress={() => completeOnboarding("guest")}
               className="mt-2 min-h-12 items-center justify-center px-5"
             >
-              <Text className="font-plex-medium text-sm text-light-muted dark:text-dark-muted">
+              <Text size="small" className="font-plex-medium text-sm text-light-muted dark:text-dark-muted">
                 ابدأ كضيف مباشرة
               </Text>
             </Pressable>

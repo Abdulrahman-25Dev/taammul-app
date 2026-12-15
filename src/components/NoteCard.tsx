@@ -1,6 +1,9 @@
-import { View, Text, TouchableOpacity } from "react-native";
+
+import { View, TouchableOpacity } from "react-native";
 import { router } from "expo-router";
 import { NoteWithTags } from "../types";
+import { ResponsiveText as Text } from "./ResponsiveText";
+import { useResponsive } from "../constants/responsive";
 
 type NoteCardProps = {
   note: NoteWithTags;
@@ -8,6 +11,9 @@ type NoteCardProps = {
 };
 
 export const NoteCard = ({ note, onPress }: NoteCardProps) => {
+  const responsive = useResponsive();
+  const isLargeScreen = responsive.size !== "compact";
+
   const noteType =
     note.type ??
     (note.ayahText || note.surahName || note.ayahNumber
@@ -15,12 +21,14 @@ export const NoteCard = ({ note, onPress }: NoteCardProps) => {
       : note.hadithText || note.hadithSource
         ? "hadith"
         : "reflection");
+
   const reference =
     noteType === "ayah"
       ? [note.surahName, note.ayahNumber].filter(Boolean).join(" · ") || "آية"
       : noteType === "hadith"
         ? "حديث شريف"
         : "خاطرة";
+
   const sourceText =
     noteType === "ayah"
       ? note.ayahText
@@ -41,44 +49,71 @@ export const NoteCard = ({ note, onPress }: NoteCardProps) => {
     <TouchableOpacity
       activeOpacity={0.8}
       onPress={handlePress}
-      className="min-h-[140px] w-48 justify-between overflow-hidden rounded-2xl border border-light-border/50 bg-light-surface/75 p-4 dark:border-brand-gold/20 dark:bg-dark-surface/45"
+      style={{
+        width: responsive.scaled(192),
+        minHeight: responsive.scaled(isLargeScreen ? 170 : 140),
+        padding: responsive.scaled(isLargeScreen ? 20 : 16),
+      }}
+      className={`justify-between overflow-hidden rounded-2xl border border-light-border/50 bg-light-surface/75 dark:border-brand-gold/20 dark:bg-dark-surface/45 ${
+        isLargeScreen
+          ? "min-h-[170px] w-48 p-5"
+          : "min-h-[140px] w-48 p-4"
+      }`}
     >
       <View>
         <Text
+          size={isLargeScreen ? "small" : "caption"}
           numberOfLines={1}
-          className="text-brand-gold-deep dark:text-brand-gold text-xs font-plex-semibold mb-2"
+          className={`mb-2 font-plex-semibold text-brand-gold-deep dark:text-brand-gold ${
+            isLargeScreen ? "text-sm" : "text-xs"
+          }`}
         >
           {reference}
         </Text>
 
         {sourceText ? (
           <Text
+            size={isLargeScreen ? "small" : "caption"}
+            lineHeight={isLargeScreen ? 24 : 20}
             numberOfLines={3}
             ellipsizeMode="tail"
-            className={`mb-1 text-xs leading-5 text-brand-gold-deep dark:text-brand-gold ${noteType === "ayah" ? "font-quran" : "font-plex-medium"}`}
+            className={`mb-1 text-brand-gold-deep dark:text-brand-gold ${
+              noteType === "ayah" ? "font-quran" : "font-plex-medium"
+            } ${isLargeScreen ? "text-sm leading-6" : "text-xs leading-5"}`}
           >
             {sourceText}
           </Text>
         ) : null}
+
         <Text
+          size={isLargeScreen ? "small" : "caption"}
+          lineHeight={isLargeScreen ? 24 : 20}
           numberOfLines={2}
           ellipsizeMode="tail"
-          className="font-plex text-xs leading-5 text-light-text/90 dark:text-dark-text/90"
+          className={`font-plex text-light-text/90 dark:text-dark-text/90 ${
+            isLargeScreen ? "text-sm leading-6" : "text-xs leading-5"
+          }`}
         >
           {note.text}
         </Text>
       </View>
 
       {note.tags.length > 0 && (
-        <View className="mt-3 flex-row items-center gap-1.5 border-t border-light-border/40 pt-2 dark:border-dark-border/40">
+        <View className={`flex-row items-center gap-1.5 border-t border-light-border/40 dark:border-dark-border/40 ${
+          isLargeScreen ? "mt-4 pt-3" : "mt-3 pt-2"
+        }`}>
           <Text
+            size={isLargeScreen ? "caption" : "overline"}
             numberOfLines={1}
-            className="text-brand-gold-deep/85 dark:text-brand-gold/85 text-[11px] font-plex-medium"
+            className={`font-plex-medium text-brand-gold-deep/85 dark:text-brand-gold/85 ${
+              isLargeScreen ? "text-xs" : "text-[11px]"
+            }`}
           >
             #{note.tags[0].name}
           </Text>
+
           {note.tags.length > 1 && (
-            <Text className="text-light-muted dark:text-dark-muted text-[10px] font-plex">
+            <Text size="micro" className="text-light-muted dark:text-dark-muted text-[10px] font-plex">
               +{note.tags.length - 1}
             </Text>
           )}

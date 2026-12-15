@@ -1,12 +1,13 @@
 import {
   Modal,
   Pressable,
-  Text,
   TouchableOpacity,
   View,
   useColorScheme,
 } from "react-native";
 import { AlertTriangle, Info, Trash2 } from "lucide-react-native";
+import { ResponsiveText as Text } from "./ResponsiveText";
+import { useResponsive } from "../constants/responsive";
 
 type CustomAlertProps = {
   visible: boolean;
@@ -29,6 +30,7 @@ export function CustomAlert({
   onConfirm,
   onCancel,
 }: CustomAlertProps) {
+  const responsive = useResponsive();
   const isDark = useColorScheme() === "dark";
   const isDestructive = variant === "destructive";
   const Icon = isDestructive ? Trash2 : isDark ? Info : AlertTriangle;
@@ -47,6 +49,7 @@ export function CustomAlert({
       >
         <Pressable
           onPress={(event) => event.stopPropagation()}
+          style={{ maxWidth: responsive.scaled(420) }}
           className="w-full max-w-[420px] self-center rounded-3xl border border-brand-gold-deep/25 bg-light-surface p-5 dark:border-[#E6C27A]/25 dark:bg-[#1B2E10]"
         >
           <View
@@ -59,10 +62,10 @@ export function CustomAlert({
             <Icon size={20} color={iconColor} strokeWidth={2} />
           </View>
 
-          <Text className="mb-2 text-center font-plex-bold text-lg text-light-text dark:text-dark-text">
+          <Text size="large" className="mb-2 text-center font-plex-bold text-lg text-light-text dark:text-dark-text">
             {title}
           </Text>
-          <Text className="mb-6 text-center font-plex text-sm leading-6 text-light-muted dark:text-dark-muted">
+          <Text size="small" lineHeight={24} className="mb-6 text-center font-plex text-sm leading-6 text-light-muted dark:text-dark-muted">
             {message}
           </Text>
 
@@ -74,7 +77,7 @@ export function CustomAlert({
                 accessibilityRole="button"
                 className="flex-1 items-center rounded-xl border border-light-border bg-light-surface-alt/60 px-4 py-3 dark:border-white/10 dark:bg-white/5"
               >
-                <Text className="font-plex-semibold text-sm text-light-text dark:text-dark-text">
+                <Text size="small" className="font-plex-semibold text-sm text-light-text dark:text-dark-text">
                   {cancelText}
                 </Text>
               </TouchableOpacity>
@@ -88,6 +91,7 @@ export function CustomAlert({
               }`}
             >
               <Text
+                size="small"
                 className={`font-plex-bold text-sm ${
                   isDestructive ? "text-white" : "text-[#12220D]"
                 }`}

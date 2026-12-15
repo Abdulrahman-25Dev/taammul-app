@@ -1,9 +1,8 @@
+
 import { eq, inArray } from "drizzle-orm";
 import type { NoteType, NoteWithTags, Tag } from "../../../types";
-import { MOCK_NOTES } from "../../mockData";
 import { storage } from "../../db";
 import type { db } from "../index";
-import { insertSeedNotesIntoTransaction } from "../seed";
 import { noteTags, notes, tags } from "../schema";
 
 const NOTES_KEY = "notes";
@@ -290,29 +289,9 @@ export async function migrateLegacyMmkv(database: Database): Promise<void> {
     ),
   );
   const normalized = normalizeLegacyNotes(legacyNotes, favoriteIds);
-  const hadLegacyNotes = serializedNotes !== undefined;
-  const needsInitialSeed =
-    !hadLegacyNotes && storage.getBoolean("db_initialized") !== true;
 
   await database.transaction(async (tx) => {
     await migrateNotes(tx, normalized.notes);
-
-    if (needsInitialSeed && normalized.notes.length === 0) {
-      const [existingNote] = await tx
-        .select({ id: notes.id })
-        .from(notes)
-        .limit(1);
-      if (!existingNote) {
-        await insertSeedNotesIntoTransaction(
-          tx,
-          MOCK_NOTES.map((note) => ({
-            ...note,
-            isFavorite:
-              note.isFavorite === true || favoriteIds.has(note.id),
-          })),
-        );
-      }
-    }
 
     if (normalized.incomplete) {
       console.error(

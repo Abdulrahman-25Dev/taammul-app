@@ -13,7 +13,7 @@
     "android": {
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#D7E1D1",
         "foregroundImage": "./assets/images/under-dev.png",
         "backgroundImage": "./assets/images/under-dev.png",
         "monochromeImage": "./assets/images/under-dev.png"
@@ -31,8 +31,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#D7E1D1",
           "image": "./assets/images/splash-icon.png",
+          "dark": {
+            "backgroundColor": "#0F1B09",
+            "image": "./assets/images/splash-icon.png"
+          },
           "imageWidth": 76
         }
       ],

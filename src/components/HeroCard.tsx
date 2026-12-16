@@ -118,11 +118,11 @@ const shareText = [
             </Text>
           ) : null}
           <Text
-            size="title"
-            lineHeight={40}
+            size="quote"
+            lineHeight={36}
             numberOfLines={3}
             ellipsizeMode="tail"
-            className={`text-center text-2xl leading-[40px] text-brand-gold-deep dark:text-brand-gold ${noteType === "ayah" ? "font-quran" : "font-plex"}`}
+            className={`text-center text-xl leading-9 text-brand-gold-deep dark:text-brand-gold ${noteType === "ayah" ? "font-quran" : "font-plex"}`}
           >
             {sourceText}
           </Text>

@@ -30,14 +30,14 @@ const slides = [
     id: "notes",
     title: "دوّن خواطرك وارجع لها وقت ما تشاء",
     description:
-      "اربط تأملاتك بالآيات والسور، واحفظ خواطرك في مكان آمن يسهل عليك الرجوع إليه ومراجعتها في أي وقت.",
+      "اربط تأملاتك بالآيات والسور، واحفظ خواطرك على جهازك لتعود إليها في أي وقت، حتى دون اتصال بالإنترنت.",
     icon: "feather",
   },
   {
     id: "privacy",
     title: "خصوصيتك أولاً.. ابدأ فوراً",
     description:
-      "تأملاتك وخواطرك محفوظة لك وحدك بشكل آمن وخاص. يمكنك البدء كضيف مباشرة أو إنشاء حساب للمزامنة.",
+      "تأملاتك وخواطرك محفوظة محلياً على جهازك. صدّر نسخة احتياطية لمشاركتها أو نقلها يدوياً عند الحاجة.",
     icon: "shield",
   },
 ] as const;
@@ -45,7 +45,7 @@ const slides = [
 type OnboardingSlide = (typeof slides)[number];
 
 type OnboardingProps = {
-  onComplete: (destination: "login" | "guest") => void;
+  onComplete: () => void;
 };
 
 export function Onboarding({ onComplete }: OnboardingProps) {
@@ -56,27 +56,22 @@ export function Onboarding({ onComplete }: OnboardingProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const onViewableItemsChanged = useCallback<
     NonNullable<FlatListProps<OnboardingSlide>["onViewableItemsChanged"]>
-  >(
-    ({ viewableItems }) => {
-      const visibleIndex = viewableItems.find((item) => item.isViewable)?.index;
-      if (visibleIndex != null) {
-        setActiveIndex(visibleIndex);
-      }
-    },
-    [],
-  );
-
-  const completeOnboarding = (destination: "login" | "guest") => {
-    storage.set(ONBOARDING_KEY, "true");
-    if (destination === "guest") {
-      storage.set(AUTH_MODE_KEY, "guest");
+  >(({ viewableItems }) => {
+    const visibleIndex = viewableItems.find((item) => item.isViewable)?.index;
+    if (visibleIndex != null) {
+      setActiveIndex(visibleIndex);
     }
-    onComplete(destination);
+  }, []);
+
+  const completeOnboarding = () => {
+    storage.set(ONBOARDING_KEY, "true");
+    storage.set(AUTH_MODE_KEY, "guest");
+    onComplete();
   };
 
   const advance = () => {
     if (activeIndex === slides.length - 1) {
-      completeOnboarding("login");
+      completeOnboarding();
       return;
     }
     listRef.current?.scrollToIndex({
@@ -110,19 +105,21 @@ export function Onboarding({ onComplete }: OnboardingProps) {
           />
         ) : item.icon === "feather" ? (
           <>
-            <Feather size={responsive.scaled(96)} color="#F8D299"
-            />
+            <Feather size={responsive.scaled(96)} color="#F8D299" />
             <View className="absolute right-10 top-10 h-1.5 w-1.5 rounded-full bg-[#F8D299]" />
             <View className="absolute left-9 top-16 h-1 w-1 rounded-full bg-[#E7B973]" />
             <View className="absolute bottom-10 right-14 h-1 w-1 rounded-full bg-[#E7B973]" />
           </>
         ) : (
-          <ShieldCheck size={responsive.scaled(96)} color="#F8D299"
-          />
+          <ShieldCheck size={responsive.scaled(96)} color="#F8D299" />
         )}
       </View>
 
-      <Text size="title" lineHeight={40} className="mb-4 text-center font-plex-bold text-2xl leading-10 text-light-accent dark:text-[#F8D299]">
+      <Text
+        size="title"
+        lineHeight={40}
+        className="mb-4 text-center font-plex-bold text-2xl leading-10 text-light-accent dark:text-[#F8D299]"
+      >
         {item.title}
       </Text>
       <Text
@@ -145,10 +142,13 @@ export function Onboarding({ onComplete }: OnboardingProps) {
             {activeIndex < slides.length - 1 ? (
               <Pressable
                 accessibilityRole="button"
-                onPress={() => completeOnboarding("guest")}
+                onPress={completeOnboarding}
                 className="min-h-11 justify-center px-2"
               >
-                <Text size="small" className="font-plex-medium text-sm text-light-muted dark:text-dark-muted">
+                <Text
+                  size="small"
+                  className="font-plex-medium text-sm text-light-muted dark:text-dark-muted"
+                >
                   تخطي
                 </Text>
               </Pressable>
@@ -212,7 +212,10 @@ export function Onboarding({ onComplete }: OnboardingProps) {
                 onPress={advance}
                 className="min-h-14 flex-1 items-center justify-center rounded-2xl bg-[#F8D299] px-6"
               >
-                <Text size="body" className="font-plex-bold text-base text-[#12230B]">
+                <Text
+                  size="body"
+                  className="font-plex-bold text-base text-[#12230B]"
+                >
                   {activeIndex === slides.length - 1 ? "ابدأ رحلتك" : "التالي"}
                 </Text>
               </Pressable>
@@ -220,10 +223,13 @@ export function Onboarding({ onComplete }: OnboardingProps) {
 
             <Pressable
               accessibilityRole="button"
-              onPress={() => completeOnboarding("guest")}
+              onPress={completeOnboarding}
               className="mt-2 min-h-12 items-center justify-center px-5"
             >
-              <Text size="small" className="font-plex-medium text-sm text-light-muted dark:text-dark-muted">
+              <Text
+                size="small"
+                className="font-plex-medium text-sm text-light-muted dark:text-dark-muted"
+              >
                 ابدأ كضيف مباشرة
               </Text>
             </Pressable>

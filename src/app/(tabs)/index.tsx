@@ -55,7 +55,7 @@ export default function Index() {
           paddingTop: responsive.scaled(24),
         }}
       >
-        <Text size="heading" className="text-brand-gold-deep dark:text-brand-gold text-3xl font-plex-bold tracking-tight">
+        <Text size="title" className="text-brand-gold-deep dark:text-brand-gold text-2xl font-plex-bold tracking-tight">
           تأمل
         </Text>
 

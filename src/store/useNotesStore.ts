@@ -6,9 +6,7 @@ import {
   updateNote as updateNoteInRepository,
   createNote as createNoteInRepository,
 } from "../repositories/notes.repository";
-import {
-  toggleFavorite as toggleFavoriteInRepository,
-} from "../repositories/favorites.repository";
+import { toggleFavorite as toggleFavoriteInRepository } from "../repositories/favorites.repository";
 import { initializeDatabase } from "../lib/db/index";
 import type { NoteWithTags } from "../types";
 
@@ -21,18 +19,18 @@ type NotesState = {
   loading: boolean;
   error: string | null;
   loadNotes: () => Promise<void>;
+  refreshNotes: () => Promise<void>;
   addNote: (note: NewNote) => Promise<void>;
-  updateNote: (
-    id: string,
-    updates: Partial<NoteWithTags>,
-  ) => Promise<void>;
+  updateNote: (id: string, updates: Partial<NoteWithTags>) => Promise<void>;
   deleteNote: (id: string) => Promise<void>;
   toggleFavorite: (id: string) => Promise<void>;
   resetNotes: () => Promise<void>;
 };
 
 const errorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : "An unexpected database error occurred.";
+  error instanceof Error
+    ? error.message
+    : "An unexpected database error occurred.";
 
 const withFavoriteIds = (notes: NoteWithTags[]) => ({
   notes,
@@ -73,6 +71,12 @@ export const useNotesStore = create<NotesState>((set, get) => {
       }
     },
 
+    refreshNotes: async () => {
+      await get().loadNotes();
+      const error = get().error;
+      if (error) throw new Error(error);
+    },
+
     addNote: (input) =>
       runMutation(async () => {
         await initializeDatabase();
@@ -102,9 +106,7 @@ export const useNotesStore = create<NotesState>((set, get) => {
       runMutation(async () => {
         await initializeDatabase();
         await deleteNoteFromRepository(id);
-        set(
-          withFavoriteIds(get().notes.filter((note) => note.id !== id)),
-        );
+        set(withFavoriteIds(get().notes.filter((note) => note.id !== id)));
       }),
 
     toggleFavorite: (id) =>

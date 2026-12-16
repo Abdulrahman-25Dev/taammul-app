@@ -17,7 +17,6 @@ import {
   ArrowRight,
   Bell,
   BookOpen,
-  Cloud,
   Download,
   Feather,
   Info,

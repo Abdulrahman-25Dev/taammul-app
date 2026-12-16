@@ -1,5 +1,5 @@
 import "./global.css";
-import { router, Stack } from "expo-router";
+import { Stack } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { I18nManager } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
@@ -18,7 +18,6 @@ export default function RootLayout() {
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState<boolean | null>(
     null,
   );
-  const [shouldOpenLogin, setShouldOpenLogin] = useState(false);
   const [settingsHydrated, setSettingsHydrated] = useState(
     useSettingsStore.persist.hasHydrated(),
   );
@@ -26,13 +25,10 @@ export default function RootLayout() {
     setHasSeenOnboarding(storage.getString(ONBOARDING_KEY) === "true");
     setCustomSplashFinished(true);
   }, []);
-  const finishOnboarding = useCallback(
-    (destination: "login" | "guest") => {
-    setHasSeenOnboarding(true);
-    setShouldOpenLogin(destination === "login");
-    },
-    [],
-  );
+ const finishOnboarding = useCallback(() => {
+  storage.set(ONBOARDING_KEY, "true");
+  setHasSeenOnboarding(true);
+}, []);
 
   // تأكد من أسماء الخطوط لو غيرت اسمها في مجلد assets/fonts
   const [fontsLoaded] = useFonts({
@@ -50,11 +46,6 @@ export default function RootLayout() {
     return unsubscribe;
   }, []);
 
-  useEffect(() => {
-    if (hasSeenOnboarding && shouldOpenLogin) {
-      router.replace("/Login");
-    }
-  }, [hasSeenOnboarding, shouldOpenLogin]);
 
   useEffect(() => {
     // تفعيل اللغة العربية RTL

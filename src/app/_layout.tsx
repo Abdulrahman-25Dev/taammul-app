@@ -8,6 +8,8 @@ import { CustomSplash } from "../components/CustomSplash";
 import { Onboarding } from "../components/Onboarding";
 import { storage } from "../lib/db";
 import { useSettingsStore } from "../store/useSettingsStore";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -25,10 +27,10 @@ export default function RootLayout() {
     setHasSeenOnboarding(storage.getString(ONBOARDING_KEY) === "true");
     setCustomSplashFinished(true);
   }, []);
- const finishOnboarding = useCallback(() => {
-  storage.set(ONBOARDING_KEY, "true");
-  setHasSeenOnboarding(true);
-}, []);
+  const finishOnboarding = useCallback(() => {
+    storage.set(ONBOARDING_KEY, "true");
+    setHasSeenOnboarding(true);
+  }, []);
 
   // تأكد من أسماء الخطوط لو غيرت اسمها في مجلد assets/fonts
   const [fontsLoaded] = useFonts({
@@ -45,7 +47,6 @@ export default function RootLayout() {
     });
     return unsubscribe;
   }, []);
-
 
   useEffect(() => {
     // تفعيل اللغة العربية RTL
@@ -76,11 +77,15 @@ export default function RootLayout() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="Login" />
-      <Stack.Screen name="Register" />
-      <Stack.Screen name="note/[id]" options={{ headerShown: false }} />
-    </Stack>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <BottomSheetModalProvider>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="Login" />
+          <Stack.Screen name="Register" />
+          <Stack.Screen name="note/[id]" options={{ headerShown: false }} />
+        </Stack>
+      </BottomSheetModalProvider>
+    </GestureHandlerRootView>
   );
 }

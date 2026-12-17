@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "تحت التطوير",
+    "name": "تأمل",
     "slug": "taammul-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -14,9 +14,9 @@
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#D7E1D1",
-        "foregroundImage": "./assets/images/under-dev.png",
-        "backgroundImage": "./assets/images/under-dev.png",
-        "monochromeImage": "./assets/images/under-dev.png"
+        "foregroundImage": "./assets/images/ta'ammulIcon.png",
+        "backgroundImage": "./assets/images/ta'ammulIcon.png",
+        "monochromeImage": "./assets/images/ta'ammulIcon.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.dooom.taammulapp"
@@ -32,10 +32,10 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#D7E1D1",
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/D7E1D1.png",
           "dark": {
             "backgroundColor": "#0F1B09",
-            "image": "./assets/images/splash-icon.png"
+            "image": "./assets/images/0F1B09.png"
           },
           "imageWidth": 76
         }

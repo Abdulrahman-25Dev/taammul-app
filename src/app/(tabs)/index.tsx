@@ -1,4 +1,3 @@
-
 import { useEffect } from "react";
 import {
   View,
@@ -6,6 +5,7 @@ import {
   FlatList,
   TouchableOpacity,
   useColorScheme,
+  Image,
 } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -16,8 +16,10 @@ import { NoteCard } from "../../components/NoteCard";
 import { useNotesStore } from "../../store/useNotesStore";
 import { ResponsiveText as Text } from "../../components/ResponsiveText";
 import { useResponsive } from "../../constants/responsive";
+import { useSettingsStore } from "../../store/useSettingsStore";
 
 export default function Index() {
+  const profileImageUri = useSettingsStore((state) => state.profileImageUri);
   const responsive = useResponsive();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
@@ -55,7 +57,10 @@ export default function Index() {
           paddingTop: responsive.scaled(24),
         }}
       >
-        <Text size="title" className="text-brand-gold-deep dark:text-brand-gold text-2xl font-plex-bold tracking-tight">
+        <Text
+          size="title"
+          className="text-brand-gold-deep dark:text-brand-gold text-2xl font-plex-bold tracking-tight"
+        >
           تأمل
         </Text>
 
@@ -66,14 +71,26 @@ export default function Index() {
           accessibilityLabel="البروفايل والإعدادات"
           className="h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-brand-gold-deep/25 bg-light-surface/75 dark:border-brand-gold/25 dark:bg-dark-surface/60"
         >
-          <User color={isDark ? "#F5F8F4" : "#1F2A1A"} size={20} />
+          {profileImageUri ? (
+            <Image
+              source={{ uri: profileImageUri }}
+              className="h-full w-full"
+              resizeMode="cover"
+            />
+          ) : (
+            <User color={isDark ? "#F5F8F4" : "#1F2A1A"} size={20} />
+          )}
         </TouchableOpacity>
       </View>
 
       {/* المحتوى */}
       <ScrollView
         className="flex-1"
-        style={{ maxWidth: contentMaxWidth, alignSelf: "center", width: "100%" }}
+        style={{
+          maxWidth: contentMaxWidth,
+          alignSelf: "center",
+          width: "100%",
+        }}
         contentContainerStyle={{ paddingTop: 8, paddingBottom: 160 }}
         showsVerticalScrollIndicator={false}
       >
@@ -93,13 +110,19 @@ export default function Index() {
             <View>
               <View className="flex-row items-center justify-between mb-3.5 px-5">
                 <View className="flex-row items-center gap-2">
-                  <Text size="small" className="text-light-muted dark:text-dark-muted text-sm font-plex-semibold">
+                  <Text
+                    size="small"
+                    className="text-light-muted dark:text-dark-muted text-sm font-plex-semibold"
+                  >
                     تأملات سابقة
                   </Text>
                   <View className="h-[1px] w-10 bg-light-border dark:bg-dark-border" />
                 </View>
 
-                <Text size="caption" className="text-light-muted dark:text-dark-muted text-xs font-plex-medium">
+                <Text
+                  size="caption"
+                  className="text-light-muted dark:text-dark-muted text-xs font-plex-medium"
+                >
                   {otherNotes.length}
                 </Text>
               </View>
@@ -122,7 +145,10 @@ export default function Index() {
                     }}
                     className="h-[140px] w-[140px] items-center justify-center rounded-2xl border border-light-border/50 bg-light-surface/75 dark:border-brand-gold/20 dark:bg-dark-surface/45"
                   >
-                    <Text size="small" className="text-brand-gold-deep dark:text-brand-gold text-sm font-plex-semibold">
+                    <Text
+                      size="small"
+                      className="text-brand-gold-deep dark:text-brand-gold text-sm font-plex-semibold"
+                    >
                       عرض الكل
                     </Text>
                   </TouchableOpacity>
@@ -132,10 +158,16 @@ export default function Index() {
           ) : (
             !heroNote && (
               <View className="mx-4 mt-10 items-center overflow-hidden rounded-2xl border border-brand-gold-deep/25 bg-light-surface/75 p-6 dark:border-brand-gold/25 dark:bg-dark-surface/55">
-                <Text size="body" className="text-light-text dark:text-dark-text font-plex-semibold text-base mb-1">
+                <Text
+                  size="body"
+                  className="text-light-text dark:text-dark-text font-plex-semibold text-base mb-1"
+                >
                   لا توجد تأملات بعد
                 </Text>
-                <Text size="small" className="text-light-muted dark:text-dark-muted font-plex text-sm text-center">
+                <Text
+                  size="small"
+                  className="text-light-muted dark:text-dark-muted font-plex text-sm text-center"
+                >
                   أضف أول تأمل أو فائدة لتبدأ سجل تدبرك.
                 </Text>
               </View>
@@ -146,12 +178,18 @@ export default function Index() {
           {favoriteNotes.length > 0 && (
             <View className="mt-7">
               <View className="mb-3.5 flex-row-reverse items-center justify-between px-5">
-                <Text size="caption" className="text-light-muted dark:text-dark-muted text-xs font-plex-medium">
+                <Text
+                  size="caption"
+                  className="text-light-muted dark:text-dark-muted text-xs font-plex-medium"
+                >
                   {favoriteNotes.length}
                 </Text>
 
                 <View className="flex-row items-center gap-2">
-                  <Text size="small" className="text-light-muted dark:text-dark-muted text-sm font-plex-semibold">
+                  <Text
+                    size="small"
+                    className="text-light-muted dark:text-dark-muted text-sm font-plex-semibold"
+                  >
                     تأملات مفضلة
                   </Text>
                   <Heart

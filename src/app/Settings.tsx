@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  KeyboardAvoidingView,
-  Modal,
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -43,6 +42,13 @@ import {
   ResponsiveTextInput as TextInput,
 } from "../components/ResponsiveText";
 import { useResponsive } from "../constants/responsive";
+import EditProfileSheet, {
+  type EditProfileSheetRef,
+} from "../components/profile/EditProfileSheet";
+import {
+  enableDailyReminders,
+  cancelDailyReminders,
+} from "../services/notification.service";
 
 const THEME_OPTIONS = [
   { value: "dark", label: "داكن", Icon: Moon },
@@ -77,19 +83,22 @@ export default function SettingsScreen() {
   const theme = useSettingsStore((state) => state.theme);
   const setTheme = useSettingsStore((state) => state.setTheme);
   const displayName = useSettingsStore((state) => state.displayName);
-  const setDisplayName = useSettingsStore((state) => state.setDisplayName);
   const dailyReminderEnabled = useSettingsStore(
     (state) => state.dailyReminderEnabled,
   );
   const setDailyReminderEnabled = useSettingsStore(
     (state) => state.setDailyReminderEnabled,
   );
-  const [nameModalVisible, setNameModalVisible] = useState(false);
-  const [nameDraft, setNameDraft] = useState(displayName);
+  const profileImageUri = useSettingsStore((state) => state.profileImageUri);
+
+  const editProfileRef = useRef<EditProfileSheetRef>(null);
   const [isBackingUp, setIsBackingUp] = useState(false);
   const [isSavingBackup, setIsSavingBackup] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
   const backupOperationInProgress = useRef(false);
+
+  const [isUpdatingReminders, setIsUpdatingReminders] = useState(false);
+  const remindersInitialized = useRef(false);
 
   useEffect(() => {
     if (notes.length === 0) loadNotes();
@@ -102,6 +111,57 @@ export default function SettingsScreen() {
     },
     { ayah: 0, hadith: 0, reflection: 0 },
   );
+
+  const handleDailyReminderChange = async (enabled: boolean) => {
+    if (isUpdatingReminders) return;
+
+    setIsUpdatingReminders(true);
+
+    try {
+      if (enabled) {
+        const success = await enableDailyReminders();
+
+        if (!success) {
+          Alert.alert(
+            "تعذر تفعيل التذكيرات",
+            "لم نتمكن من تفعيل الإشعارات. تأكد من السماح للتطبيق بإرسال الإشعارات من إعدادات الجهاز.",
+          );
+          return;
+        }
+
+        setDailyReminderEnabled(true);
+      } else {
+        await cancelDailyReminders();
+        setDailyReminderEnabled(false);
+      }
+    } catch (error) {
+      console.error("Failed to update daily reminders:", error);
+
+      Alert.alert("حدث خطأ", "تعذر تحديث إعدادات التذكيرات. حاول مرة أخرى.");
+    } finally {
+      setIsUpdatingReminders(false);
+    }
+  };
+
+  useEffect(() => {
+    if (remindersInitialized.current) return;
+
+    remindersInitialized.current = true;
+
+    if (!dailyReminderEnabled) return;
+
+    let isActive = true;
+
+    void enableDailyReminders().then((success) => {
+      if (isActive && !success) {
+        setDailyReminderEnabled(false);
+      }
+    });
+
+    return () => {
+      isActive = false;
+    };
+  }, [dailyReminderEnabled, setDailyReminderEnabled]);
 
   const handleBackup = async () => {
     if (backupOperationInProgress.current) return;
@@ -200,21 +260,6 @@ export default function SettingsScreen() {
     }
   };
 
-  const openNameEditor = () => {
-    setNameDraft(displayName);
-    setNameModalVisible(true);
-  };
-
-  const saveDisplayName = () => {
-    const nextName = nameDraft.trim();
-    if (!nextName) {
-      Alert.alert("اسم غير صالح", "اكتب اسماً قبل الحفظ.");
-      return;
-    }
-    setDisplayName(nextName);
-    setNameModalVisible(false);
-  };
-
   return (
     <View className="flex-1 bg-light-bg dark:bg-[#12220D]">
       <AmbientBackground />
@@ -259,8 +304,16 @@ export default function SettingsScreen() {
       >
         <View className="mx-4 mb-4 rounded-2xl border border-brand-gold/20 bg-light-surface/85 p-4 dark:bg-[#1B2E10]/75">
           <View className="mb-4 flex-row items-center gap-3">
-            <View className="h-14 w-14 shrink-0 items-center justify-center rounded-full border border-brand-gold-deep/30 bg-light-surface-alt dark:border-brand-gold/30 dark:bg-[#12220D]/60">
-              <UserRound size={25} color={isDark ? "#E6C27A" : "#7C5618"} />
+            <View className="h-14 w-14 shrink-0 overflow-hidden items-center justify-center rounded-full border border-brand-gold-deep/30 bg-light-surface-alt dark:border-brand-gold/30 dark:bg-[#12220D]/60">
+              {profileImageUri ? (
+                <Image
+                  source={{ uri: profileImageUri }}
+                  className="h-full w-full"
+                  resizeMode="cover"
+                />
+              ) : (
+                <UserRound size={25} color={isDark ? "#E6C27A" : "#7C5618"} />
+              )}
             </View>
             <View className="min-w-0 flex-1">
               <Text
@@ -272,7 +325,7 @@ export default function SettingsScreen() {
               </Text>
             </View>
             <Pressable
-              onPress={openNameEditor}
+              onPress={() => editProfileRef.current?.present()}
               accessibilityRole="button"
               accessibilityLabel="تعديل الاسم"
               className="shrink-0 flex-row-reverse items-center gap-1.5 rounded-lg px-2 py-2"
@@ -306,69 +359,6 @@ export default function SettingsScreen() {
             </Text>
           </View> */}
         </View>
-
-        <Modal
-          visible={nameModalVisible}
-          transparent
-          animationType="fade"
-          onRequestClose={() => setNameModalVisible(false)}
-        >
-          <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-            className="flex-1 justify-center bg-black/55 px-5"
-          >
-            <Pressable
-              onPress={() => setNameModalVisible(false)}
-              className="absolute inset-0"
-              accessibilityRole="button"
-              accessibilityLabel="إغلاق تعديل الاسم"
-            />
-            <View className="rounded-2xl border border-brand-gold-deep/25 bg-light-surface p-5 dark:border-brand-gold/25 dark:bg-[#1B2E10]">
-              <Text
-                size="body"
-                className="mb-4 font-plex-bold text-base text-light-text dark:text-dark-text"
-              >
-                تعديل الاسم
-              </Text>
-              <TextInput
-                size="small"
-                value={nameDraft}
-                onChangeText={setNameDraft}
-                autoFocus
-                maxLength={32}
-                returnKeyType="done"
-                onSubmitEditing={saveDisplayName}
-                placeholder="اكتب اسمك"
-                placeholderTextColor={isDark ? "#B8C6B3" : "#3A4F31"}
-                className="mb-4 rounded-xl border border-light-border bg-light-surface-alt px-3 py-3 font-plex text-sm text-light-text dark:border-brand-gold/20 dark:bg-[#12220D]/60 dark:text-dark-text"
-              />
-              <View className="flex-row gap-2">
-                <Pressable
-                  onPress={() => setNameModalVisible(false)}
-                  className="min-h-11 flex-1 items-center justify-center rounded-xl border border-light-border dark:border-brand-gold/20"
-                >
-                  <Text
-                    size="small"
-                    className="font-plex-medium text-sm text-light-text dark:text-dark-text"
-                  >
-                    إلغاء
-                  </Text>
-                </Pressable>
-                <Pressable
-                  onPress={saveDisplayName}
-                  className="min-h-11 flex-1 items-center justify-center rounded-xl bg-brand-gold-deep dark:bg-brand-gold"
-                >
-                  <Text
-                    size="small"
-                    className="font-plex-semibold text-sm text-[#F5F8F4] dark:text-[#12220D]"
-                  >
-                    حفظ
-                  </Text>
-                </Pressable>
-              </View>
-            </View>
-          </KeyboardAvoidingView>
-        </Modal>
 
         <View className="mx-4 mb-4 rounded-2xl border border-brand-gold/20 bg-light-surface/85 p-4 dark:bg-[#1B2E10]/75">
           <View className="mb-3 flex-row items-center gap-2">
@@ -476,7 +466,8 @@ export default function SettingsScreen() {
             </View>
             <Switch
               value={dailyReminderEnabled}
-              onValueChange={setDailyReminderEnabled}
+              onValueChange={handleDailyReminderChange}
+              disabled={isUpdatingReminders}
               accessibilityLabel="تنبيهات التدبر اليومي"
               trackColor={{
                 false: isDark ? "#43513D" : "#D3D9CF",
@@ -487,7 +478,7 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        <Pressable
+        {/* <Pressable
           onPress={() => void handleBackup()}
           disabled={isBackingUp || isSavingBackup || isRestoring}
           accessibilityRole="button"
@@ -509,7 +500,7 @@ export default function SettingsScreen() {
             {isBackingUp ? "جارٍ تجهيز المشاركة..." : "مشاركة نسخة احتياطية"}
           </Text>
           <ArrowLeft size={15} color="#9C6D24" />
-        </Pressable>
+        </Pressable> */}
 
         {Platform.OS === "android" && (
           <Pressable
@@ -563,7 +554,7 @@ export default function SettingsScreen() {
           <ArrowLeft size={15} color="#9C6D24" />
         </Pressable>
 
-        <Pressable
+        {/* <Pressable
           onPress={() =>
             Alert.alert(
               "حول تطبيق تأمل",
@@ -581,7 +572,7 @@ export default function SettingsScreen() {
             حول التطبيق وسياسة الخصوصية
           </Text>
           <ArrowLeft size={15} color="#9C6D24" />
-        </Pressable>
+        </Pressable> */}
 
         <Text
           size="caption"
@@ -590,6 +581,7 @@ export default function SettingsScreen() {
           تأمل • الإصدار 1.0.0
         </Text>
       </ScrollView>
+      <EditProfileSheet ref={editProfileRef} />
     </View>
   );
 }

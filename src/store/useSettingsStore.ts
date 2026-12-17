@@ -11,6 +11,8 @@ type SettingsState = {
   language: AppLanguage;
   displayName: string;
   dailyReminderEnabled: boolean;
+  profileImageUri: string | null;
+setProfileImageUri: (uri: string | null) => void;
   reminderTime: string;
   setTheme: (theme: AppTheme) => void;
   setLanguage: (language: AppLanguage) => void;
@@ -25,6 +27,8 @@ export const useSettingsStore = create<SettingsState>()(
       theme: "system",
       language: "ar",
       displayName: "ضيف تأمل",
+      profileImageUri: null,
+      setProfileImageUri: (profileImageUri) => set({ profileImageUri }),
       dailyReminderEnabled: false,
       reminderTime: "20:00",
       setTheme: (theme) => {

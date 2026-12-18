@@ -303,7 +303,7 @@ const EditProfileSheet = forwardRef<EditProfileSheetRef>((_, ref) => {
             placeholderTextColor={themeMutedColor}
             maxLength={32}
             returnKeyType="done"
-            className="rounded-xl border border-light-border bg-light-surface px-4 py-3 text-right text-sm text-light-text dark:border-dark-border dark:bg-dark-surface dark:text-dark-text"
+            className="rounded-xl border border-light-border bg-light-surface px-4 py-3 text-sm text-light-text dark:border-dark-border dark:bg-dark-surface dark:text-dark-text"
           />
 
           <Text className="mt-2 text-[11px] text-light-muted dark:text-dark-muted">

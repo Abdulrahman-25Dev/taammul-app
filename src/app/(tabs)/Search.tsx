@@ -253,7 +253,7 @@ export default function Search() {
           البحث والاستكشاف
         </Text>
 
-        <View className="mb-4 flex-row items-center overflow-hidden rounded-2xl border border-light-border bg-light-surface/85 px-3.5 dark:border-[#E6C27A]/25 dark:bg-[#1B2E10]/70">
+        <View className="mb-4 flex-row items-center justify-center overflow-hidden rounded-2xl border border-light-border bg-light-surface/85 px-3.5 dark:border-[#E6C27A]/25 dark:bg-[#1B2E10]/70">
           <SearchIcon size={19} color={isDark ? "#E6C27A" : "#7C5618"} />
           <TextInput
             size="small"

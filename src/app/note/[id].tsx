@@ -47,7 +47,7 @@ const TYPE_OPTIONS: NoteType[] = ["ayah", "hadith", "reflection"];
 function getNoteType(note: NoteWithTags): NoteType {
   if (note.type) return note.type;
   if (note.ayahText || note.surahName || note.ayahNumber) return "ayah";
-  if (note.hadithText || note.hadithSource) return "hadith";
+  if (note.hadithText || note.hadithNarrator || note.hadithSource) return "hadith";
   return "reflection";
 }
 
@@ -141,7 +141,9 @@ export default function NoteDetailScreen() {
             .filter(Boolean)
             .join(" - ")
         : noteType === "hadith"
-          ? note.hadithSource?.trim()
+          ? [note.hadithNarrator?.trim(), note.hadithSource?.trim()]
+              .filter(Boolean)
+              .join(" - ") || undefined
           : undefined;
     const header =
       noteType === "ayah"
@@ -217,6 +219,10 @@ export default function NoteDetailScreen() {
         ayahText: draft.type === "ayah" ? ayahText : draft.ayahText,
         hadithText:
           draft.type === "hadith" ? draft.hadithText?.trim() : draft.hadithText,
+        hadithNarrator:
+          draft.type === "hadith"
+            ? draft.hadithNarrator?.trim()
+            : draft.hadithNarrator,
         hadithSource:
           draft.type === "hadith"
             ? draft.hadithSource?.trim()
@@ -514,6 +520,20 @@ export default function NoteDetailScreen() {
                     style={{ writingDirection: "rtl" }}
                   />
                   <Text size="caption" className="mb-2 font-plex-medium text-xs text-light-muted dark:text-dark-muted">
+                    الراوي
+                  </Text>
+                  <TextInput
+                    size="small"
+                    value={draft.hadithNarrator ?? ""}
+                    onChangeText={(value) =>
+                      setDraft({ ...draft, hadithNarrator: value })
+                    }
+                    placeholder="مثال: أبو هريرة رضي الله عنه"
+                    placeholderTextColor="#6B7863"
+                    className="mb-4 rounded-xl border border-brand-gold-deep/20 bg-light-surface/75 px-3 py-3 font-plex text-sm text-right text-light-text dark:border-brand-gold/20 dark:bg-[#1B2E10]/40 dark:text-dark-text"
+                    style={{ writingDirection: "rtl" }}
+                  />
+                  <Text size="caption" className="mb-2 font-plex-medium text-xs text-light-muted dark:text-dark-muted">
                     المصدر / التخريج
                   </Text>
                   <TextInput
@@ -636,9 +656,17 @@ export default function NoteDetailScreen() {
                       {note.ayahNumber ? ` : ${note.ayahNumber}` : ""}
                     </Text>
                   ) : null}
-                  {noteType === "hadith" && note.hadithSource ? (
+                  {noteType === "hadith" &&
+                  (note.hadithNarrator || note.hadithSource) ? (
                     <Text size="caption" className="mt-3 text-center font-plex-medium text-xs text-light-muted dark:text-dark-muted">
-                      {note.hadithSource}
+                      {[
+                        note.hadithNarrator
+                          ? `الراوي: ${note.hadithNarrator}`
+                          : null,
+                        note.hadithSource,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </Text>
                   ) : null}
                   {noteActions}

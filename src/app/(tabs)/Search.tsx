@@ -37,7 +37,7 @@ const TYPE_LABELS: Record<NoteType, string> = {
 function getNoteType(note: NoteWithTags): NoteType {
   if (note.type) return note.type;
   if (note.ayahText || note.surahName || note.ayahNumber) return "ayah";
-  if (note.hadithText || note.hadithSource) return "hadith";
+  if (note.hadithText || note.hadithNarrator || note.hadithSource) return "hadith";
   return "reflection";
 }
 
@@ -122,6 +122,7 @@ export default function Search() {
           note.ayahText,
           note.surahName,
           note.hadithText,
+          note.hadithNarrator,
           note.hadithSource,
           ...note.tags.map((tag) => tag.name),
         ]
@@ -154,7 +155,9 @@ export default function Search() {
       type === "ayah"
         ? [note.surahName, note.ayahNumber].filter(Boolean).join(" · ") || "آية"
         : type === "hadith"
-          ? "حديث شريف"
+          ? [note.hadithNarrator, note.hadithSource]
+              .filter(Boolean)
+              .join(" · ") || "حديث شريف"
           : "خاطرة";
     const date = formatNoteDate(note.createdAt);
 

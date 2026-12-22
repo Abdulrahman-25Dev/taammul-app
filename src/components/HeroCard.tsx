@@ -25,7 +25,7 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
     note.type ??
     (note.ayahText || note.surahName || note.ayahNumber
       ? "ayah"
-      : note.hadithText || note.hadithSource
+      : note.hadithText || note.hadithNarrator || note.hadithSource
         ? "hadith"
         : "reflection");
   const reference =
@@ -42,7 +42,9 @@ export const HeroCard = ({ note }: { note: NoteWithTags }) => {
       ]
         .filter(Boolean)
         .join(" · ")
-    : note.hadithSource?.trim();
+    : [note.hadithNarrator?.trim(), note.hadithSource?.trim()]
+        .filter(Boolean)
+        .join(" · ");
 
 const formattedSource = sourceText
   ? noteType === "ayah"
@@ -126,6 +128,11 @@ const shareText = [
           >
             {sourceText}
           </Text>
+          {note.hadithNarrator ? (
+            <Text size="caption" className="mt-2 text-center font-plex text-xs text-light-muted dark:text-dark-muted">
+              الراوي: {note.hadithNarrator}
+            </Text>
+          ) : null}
           {note.hadithSource ? (
             <Text size="caption" className="mt-2 text-center font-plex text-xs text-light-muted dark:text-dark-muted">
               {note.hadithSource}

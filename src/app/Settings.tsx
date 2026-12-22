@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -16,6 +17,7 @@ import {
   ArrowRight,
   Bell,
   BookOpen,
+  Coffee,
   Download,
   Feather,
   Info,
@@ -42,6 +44,10 @@ import {
   ResponsiveTextInput as TextInput,
 } from "../components/ResponsiveText";
 import { useResponsive } from "../constants/responsive";
+import {
+  isKofiPageConfigured,
+  KOFI_PAGE_URL,
+} from "../constants/support";
 import EditProfileSheet, {
   type EditProfileSheetRef,
 } from "../components/profile/EditProfileSheet";
@@ -66,11 +72,12 @@ function getNoteType(note: {
   surahName?: string;
   ayahNumber?: number;
   hadithText?: string;
+  hadithNarrator?: string;
   hadithSource?: string;
 }): NoteType {
   if (note.type) return note.type;
   if (note.ayahText || note.surahName || note.ayahNumber) return "ayah";
-  if (note.hadithText || note.hadithSource) return "hadith";
+  if (note.hadithText || note.hadithNarrator || note.hadithSource) return "hadith";
   return "reflection";
 }
 
@@ -257,6 +264,23 @@ export default function SettingsScreen() {
     } finally {
       backupOperationInProgress.current = false;
       setIsSavingBackup(false);
+    }
+  };
+
+  const handleSupportDeveloper = async () => {
+    if (!isKofiPageConfigured()) {
+      Alert.alert("ادعم المطوّر", "صفحة الدعم ستكون متاحة قريباً.");
+      return;
+    }
+
+    try {
+      await Linking.openURL(KOFI_PAGE_URL);
+    } catch (error) {
+      console.error("Unable to open the Ko-fi support page.", error);
+      Alert.alert(
+        "تعذر فتح صفحة الدعم",
+        "لم نتمكن من فتح صفحة الدعم. حاول مرة أخرى لاحقاً.",
+      );
     }
   };
 
@@ -551,6 +575,30 @@ export default function SettingsScreen() {
           >
             {isRestoring ? "جارٍ استعادة النسخة..." : "استعادة نسخة احتياطية"}
           </Text>
+          <ArrowLeft size={15} color="#9C6D24" />
+        </Pressable>
+
+        <Pressable
+          // onPress={() => void handleSupportDeveloper()}
+          accessibilityRole="button"
+          accessibilityLabel="ادعم المطوّر"
+          className="mx-4 mb-4 flex-row items-center gap-3 rounded-2xl border border-brand-gold/20 bg-light-surface/75 px-4 py-3 dark:bg-[#1B2E10]/65"
+        >
+          <Coffee size={19} color="#E6C27A" />
+          <View className="min-w-0 flex-1">
+            <Text
+              size="small"
+              className="font-plex-semibold text-sm text-light-text dark:text-dark-text"
+            >
+              ادعم المطوّر
+            </Text>
+            <Text
+              size="caption"
+              className="mt-1 font-plex text-xs leading-5 text-light-muted dark:text-dark-muted"
+            >
+              دعمك يساعدني على مواصلة تطوير تطبيق تأمل وتحسينه.
+            </Text>
+          </View>
           <ArrowLeft size={15} color="#9C6D24" />
         </Pressable>
 

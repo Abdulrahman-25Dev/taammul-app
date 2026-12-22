@@ -101,6 +101,7 @@ export async function getNotesWithTags(
     surahName: row.surahName ?? undefined,
     ayahNumber: row.ayahNumber ?? undefined,
     hadithText: row.hadithText ?? undefined,
+    hadithNarrator: row.hadithNarrator ?? undefined,
     hadithSource: row.hadithSource ?? undefined,
     tags: tagsByNote.get(row.id) ?? [],
   }));
@@ -162,6 +163,7 @@ export async function createNote(input: NewNote): Promise<NoteWithTags> {
       surahName: input.surahName ?? null,
       ayahNumber: input.ayahNumber ?? null,
       hadithText: input.hadithText ?? null,
+      hadithNarrator: input.hadithNarrator ?? null,
       hadithSource: input.hadithSource ?? null,
       isFavorite: input.isFavorite ?? false,
       createdAt,
@@ -188,6 +190,9 @@ function getNoteUpdates(
   if ("surahName" in updates) values.surahName = updates.surahName ?? null;
   if ("ayahNumber" in updates) values.ayahNumber = updates.ayahNumber ?? null;
   if ("hadithText" in updates) values.hadithText = updates.hadithText ?? null;
+  if ("hadithNarrator" in updates) {
+    values.hadithNarrator = updates.hadithNarrator ?? null;
+  }
   if ("hadithSource" in updates) {
     values.hadithSource = updates.hadithSource ?? null;
   }
@@ -248,6 +253,7 @@ export async function searchNotes(query: string): Promise<NoteWithTags[]> {
           like(notes.ayahText, pattern),
           like(notes.surahName, pattern),
           like(notes.hadithText, pattern),
+          like(notes.hadithNarrator, pattern),
           like(notes.hadithSource, pattern),
         ),
       ),

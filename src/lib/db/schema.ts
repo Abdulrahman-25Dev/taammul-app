@@ -15,6 +15,7 @@ export const notes = sqliteTable("notes", {
   surahName: text("surah_name"),
   ayahNumber: integer("ayah_number"),
   hadithText: text("hadith_text"),
+  hadithNarrator: text("hadith_narrator"),
   hadithSource: text("hadith_source"),
   isFavorite: integer("is_favorite", { mode: "boolean" })
     .notNull()

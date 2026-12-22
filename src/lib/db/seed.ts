@@ -17,6 +17,7 @@ async function insertNotes(tx: Transaction, seedNotes: NoteWithTags[]) {
         surahName: note.surahName ?? null,
         ayahNumber: note.ayahNumber ?? null,
         hadithText: note.hadithText ?? null,
+        hadithNarrator: note.hadithNarrator ?? null,
         hadithSource: note.hadithSource ?? null,
         isFavorite: note.isFavorite ?? false,
         createdAt: note.createdAt,

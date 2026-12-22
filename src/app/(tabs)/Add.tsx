@@ -38,6 +38,7 @@ import AyahPickerSheet, {
 } from "../../components/bottom-sheets/AyahPickerSheet";
 
 const SURAHS = getAllSurahs();
+const HADITH_PREFIX = "قال رسول الله ﷺ: ";
 
 type NoteType = "ayah" | "hadith" | "reflection";
 
@@ -80,6 +81,7 @@ export default function AddScreen() {
 
   // حقول خاصة بالحديث
   const [hadithText, setHadithText] = useState("");
+  const [hadithNarrator, setHadithNarrator] = useState("");
   const [hadithSource, setHadithSource] = useState("");
 
   const selectedSurah = SURAHS.find(
@@ -104,6 +106,13 @@ export default function AddScreen() {
     type === "ayah" && selectedSurahNumber !== null && isAyahNumberInRange
       ? getAyahText(selectedSurahNumber, parsedAyahNumber)
       : null;
+
+  const selectHadithType = () => {
+    setType("hadith");
+    setHadithText((current) =>
+      current.trim().length === 0 ? HADITH_PREFIX : current,
+    );
+  };
 
   const handleSelectSurah = (selected: (typeof SURAHS)[number]) => {
     if (selected.surahNumber !== selectedSurahNumber) {
@@ -155,6 +164,8 @@ export default function AddScreen() {
         ayahNumber: type === "ayah" ? Number(ayahNumber) : undefined,
         ayahText: type === "ayah" ? (resolvedAyahText ?? "") : undefined,
         hadithText: type === "hadith" ? hadithText.trim() : undefined,
+        hadithNarrator:
+          type === "hadith" ? hadithNarrator.trim() : undefined,
         hadithSource: type === "hadith" ? hadithSource.trim() : undefined,
         tags: tags.map((t, idx) => ({ id: `t-${idx}-${Date.now()}`, name: t })),
       });
@@ -164,6 +175,7 @@ export default function AddScreen() {
       setSelectedSurahNumber(null);
       setAyahNumber("");
       setHadithText("");
+      setHadithNarrator("");
       setHadithSource("");
       setTags([]);
 
@@ -275,7 +287,7 @@ export default function AddScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => setType("hadith")}
+              onPress={selectHadithType}
               activeOpacity={0.8}
               className={`flex-1 py-2.5 rounded-xl items-center ${
                 type === "hadith" ? "bg-brand-gold-deep dark:bg-brand-gold" : ""
@@ -436,9 +448,29 @@ export default function AddScreen() {
                   onChangeText={setHadithText}
                   multiline
                   numberOfLines={3}
+                  textAlign="right"
+                  textAlignVertical="top"
                   placeholder="قال رسول الله ﷺ ..."
                   placeholderTextColor="#6B7863"
                   className="min-h-[80px] font-plex text-sm leading-6 text-light-text dark:text-dark-text"
+                  style={{ writingDirection: "rtl" }}
+                />
+              </View>
+
+              <Text
+                size="small"
+                className="text-light-muted dark:text-dark-muted text-sm font-plex mb-1.5"
+              >
+                الراوي
+              </Text>
+              <View className="mb-3 overflow-hidden rounded-xl border border-brand-gold-deep/20 bg-light-surface/75 dark:border-brand-gold/20 dark:bg-[#1B2E10]/40">
+                <TextInput
+                  size="small"
+                  value={hadithNarrator}
+                  onChangeText={setHadithNarrator}
+                  placeholder="مثال: أبو هريرة رضي الله عنه"
+                  placeholderTextColor="#6B7863"
+                  className="px-3.5 py-3 font-plex text-sm text-right text-light-text dark:text-dark-text"
                 />
               </View>
 

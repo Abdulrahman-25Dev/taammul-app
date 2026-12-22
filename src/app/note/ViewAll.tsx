@@ -76,7 +76,9 @@ function NoteListCard({
     note.type === "ayah"
       ? `${note.surahName || "سورة"} · ${note.ayahNumber ?? ""}`
       : note.type === "hadith"
-        ? note.hadithSource?.trim() || "حديث شريف"
+        ? [note.hadithNarrator?.trim(), note.hadithSource?.trim()]
+            .filter(Boolean)
+            .join(" · ") || "حديث شريف"
         : "خاطرة";
 
   return (

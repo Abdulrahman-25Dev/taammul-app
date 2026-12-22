@@ -130,6 +130,10 @@ function normalizeLegacyNotes(
           : undefined,
         hadithText:
           typeof value.hadithText === "string" ? value.hadithText : undefined,
+        hadithNarrator:
+          typeof value.hadithNarrator === "string"
+            ? value.hadithNarrator
+            : undefined,
         hadithSource:
           typeof value.hadithSource === "string"
             ? value.hadithSource
@@ -199,6 +203,7 @@ async function migrateNotes(
         surahName: note.surahName ?? null,
         ayahNumber: note.ayahNumber ?? null,
         hadithText: note.hadithText ?? null,
+        hadithNarrator: note.hadithNarrator ?? null,
         hadithSource: note.hadithSource ?? null,
         isFavorite: note.isFavorite ?? false,
         createdAt: note.createdAt,
@@ -215,6 +220,7 @@ async function migrateNotes(
         surahName: notes.surahName,
         ayahNumber: notes.ayahNumber,
         hadithText: notes.hadithText,
+        hadithNarrator: notes.hadithNarrator,
         hadithSource: notes.hadithSource,
         isFavorite: notes.isFavorite,
         createdAt: notes.createdAt,
@@ -232,6 +238,7 @@ async function migrateNotes(
       storedNote.surahName !== (note.surahName ?? null) ||
       storedNote.ayahNumber !== (note.ayahNumber ?? null) ||
       storedNote.hadithText !== (note.hadithText ?? null) ||
+      storedNote.hadithNarrator !== (note.hadithNarrator ?? null) ||
       storedNote.hadithSource !== (note.hadithSource ?? null) ||
       storedNote.isFavorite !== note.isFavorite ||
       storedNote.createdAt !== note.createdAt ||

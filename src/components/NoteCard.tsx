@@ -18,7 +18,7 @@ export const NoteCard = ({ note, onPress }: NoteCardProps) => {
     note.type ??
     (note.ayahText || note.surahName || note.ayahNumber
       ? "ayah"
-      : note.hadithText || note.hadithSource
+      : note.hadithText || note.hadithNarrator || note.hadithSource
         ? "hadith"
         : "reflection");
 

@@ -13,6 +13,7 @@ export type Note = {
   surahName?: string;
   ayahNumber?: number;
   hadithText?: string;
+  hadithNarrator?: string;
   hadithSource?: string;
   isFavorite?: boolean;
   createdAt: number;

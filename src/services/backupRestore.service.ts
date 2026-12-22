@@ -61,6 +61,15 @@ function nullableString(value: unknown, path: string): string | null {
   return value;
 }
 
+function optionalNullableString(
+  record: Record<string, unknown>,
+  field: string,
+  path: string,
+): string | null {
+  if (!Object.prototype.hasOwnProperty.call(record, field)) return null;
+  return nullableString(record[field], `${path}.${field}`);
+}
+
 function validateNotes(value: unknown): BackupNote[] {
   if (!Array.isArray(value)) invalid("data.notes يجب أن تكون مصفوفة.");
 
@@ -120,6 +129,11 @@ function validateNotes(value: unknown): BackupNote[] {
       hadithText: nullableString(
         readField(item, "hadithText", path),
         `${path}.hadithText`,
+      ),
+      hadithNarrator: optionalNullableString(
+        item,
+        "hadithNarrator",
+        path,
       ),
       hadithSource: nullableString(
         readField(item, "hadithSource", path),

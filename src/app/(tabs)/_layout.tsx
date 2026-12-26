@@ -1,7 +1,54 @@
+import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 import { Tabs } from "expo-router";
-import { View, TouchableOpacity, useColorScheme } from "react-native";
+import {
+  Platform,
+  StyleSheet,
+  View,
+  TouchableOpacity,
+  useColorScheme,
+} from "react-native";
 import { Search, Library, Plus } from "lucide-react-native";
 import { useResponsive } from "../../constants/responsive";
+
+const TAB_BAR_RADIUS = 30;
+
+/** Frosted glass background for the floating bottom tab bar. */
+function TabBarGlass({ isDark }: { isDark: boolean }) {
+  return (
+    <View
+      pointerEvents="none"
+      style={[
+        StyleSheet.absoluteFill,
+        {
+          borderRadius: TAB_BAR_RADIUS,
+          overflow: "hidden",
+          backgroundColor:
+            Platform.OS === "ios"
+              ? "transparent"
+              : isDark
+                ? "rgba(22, 42, 24, 0.72)"
+                : "rgba(255, 255, 255, 0.68)",
+          borderWidth: 1,
+          borderColor: isDark
+            ? "rgba(255, 255, 255, 0.14)"
+            : "rgba(255, 255, 255, 0.60)",
+          borderTopColor: isDark
+            ? "rgba(255, 255, 255, 0.28)"
+            : "rgba(255, 255, 255, 0.90)",
+        },
+      ]}
+    >
+      {Platform.OS === "ios" && (
+        <BlurView
+          tint={isDark ? "dark" : "light"}
+          intensity={35}
+          style={StyleSheet.absoluteFill}
+        />
+      )}
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   const responsive = useResponsive();
@@ -21,23 +68,23 @@ export default function TabsLayout() {
           fontSize: responsive.scaled(11),
           marginTop: 3,
         },
-        // هنا السر: نخلي الشريط عائم (Floating)
+        // Floating frosted glass capsule
+        tabBarBackground: () => <TabBarGlass isDark={isDark} />,
         tabBarStyle: {
-          position: 'absolute', // يخليه يطفو فوق المحتوى
-          bottom: 20, // بعيد عن الحافة السفلية
-          left: 20, // بعيد عن اليمين (في RTL بيقلب)
-          right: 20, // بعيد عن الشمال
+          position: "absolute",
+          bottom: 20,
+          left: 20,
+          right: 20,
           height: responsive.scaled(76),
-          borderRadius: 30, // زوايا دائرية عشان يبقى كبسولة
-          backgroundColor: isDark ? "rgba(27, 46, 16, 0.95)" : "rgba(255, 255, 255, 0.95)", // خلفية شبه شفافة
-          borderTopWidth: 0, // شلنا الحد العلوي
-          borderWidth: 1, // حد خفيف حوالين الكبسولة
-          borderColor: isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.05)",
+          borderRadius: TAB_BAR_RADIUS,
+          backgroundColor: "transparent",
+          borderTopWidth: 0,
+          borderWidth: 0,
           paddingTop: 8,
           paddingBottom: 8,
-          elevation: 15, // ظل قوي للعومان
+          elevation: 15,
           shadowColor: "#000000",
-          shadowOffset: { width: 0, height: 10 }, // ظل لتحت
+          shadowOffset: { width: 0, height: 10 },
           shadowOpacity: isDark ? 0.4 : 0.15,
           shadowRadius: 20,
         },
@@ -57,8 +104,8 @@ export default function TabsLayout() {
                 justifyContent: "center",
                 backgroundColor: focused
                   ? isDark
-                    ? "#335522"
-                    : "#F4EADB"
+                    ? "rgba(255, 255, 255, 0.10)"
+                    : "rgba(255, 255, 255, 0.60)"
                   : "transparent",
               }}
             >
@@ -90,20 +137,24 @@ export default function TabsLayout() {
                 overflow: "visible",
               }}
             >
-              <View
+              <LinearGradient
+                colors={["#F8D299", "#E7B973"]}
+                start={{ x: 0.5, y: 0 }}
+                end={{ x: 0.5, y: 1 }}
                 style={{
                   width: responsive.scaled(58),
                   height: responsive.scaled(58),
                   borderRadius: responsive.scaled(29),
-                  marginTop: -responsive.scaled(25), // يخليه يطفو فوق الشريط
+                  marginTop: -responsive.scaled(25),
                   alignItems: "center",
                   justifyContent: "center",
-                  backgroundColor: "#F8D299",
-                  elevation: 10,
-                  shadowColor: "#000000",
+                  borderWidth: 1,
+                  borderColor: "rgba(255, 255, 255, 0.45)",
+                  elevation: 12,
+                  shadowColor: "#E7B973",
                   shadowOffset: { width: 0, height: 6 },
-                  shadowOpacity: 0.3,
-                  shadowRadius: 8,
+                  shadowOpacity: 0.45,
+                  shadowRadius: 16,
                 }}
               >
                 <Plus
@@ -111,7 +162,7 @@ export default function TabsLayout() {
                   size={responsive.scaled(30)}
                   strokeWidth={2.6}
                 />
-              </View>
+              </LinearGradient>
             </TouchableOpacity>
           ),
         }}
@@ -131,8 +182,8 @@ export default function TabsLayout() {
                 justifyContent: "center",
                 backgroundColor: focused
                   ? isDark
-                    ? "#335522"
-                    : "#F4EADB"
+                    ? "rgba(255, 255, 255, 0.10)"
+                    : "rgba(255, 255, 255, 0.60)"
                   : "transparent",
               }}
             >

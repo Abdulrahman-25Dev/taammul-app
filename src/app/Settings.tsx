@@ -28,6 +28,7 @@ import {
   UserRound,
 } from "lucide-react-native";
 import { AmbientBackground } from "../components/AmbientBackground";
+import { GlassCard } from "../components/GlassCard";
 import { useNotesStore } from "../store/useNotesStore";
 import {
   exportBackup,
@@ -295,7 +296,7 @@ export default function SettingsScreen() {
         }}
         className="px-4 pt-[54px]"
       >
-        <View className="mx-0 flex-row items-center justify-between rounded-2xl border border-brand-gold-deep/25 bg-light-surface/70 px-4 py-3 dark:border-brand-gold/25 dark:bg-dark-surface/65">
+        <GlassCard radius={16} className="flex-row items-center justify-between px-4 py-3">
           <Pressable
             onPress={() => router.back()}
             accessibilityRole="button"
@@ -311,7 +312,7 @@ export default function SettingsScreen() {
             الإعدادات
           </Text>
           <View className="w-9" />
-        </View>
+        </GlassCard>
       </View>
       <ScrollView
         className="flex-1"
@@ -326,9 +327,19 @@ export default function SettingsScreen() {
         }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="mx-4 mb-4 rounded-2xl border border-brand-gold/20 bg-light-surface/85 p-4 dark:bg-[#1B2E10]/75">
+        <GlassCard radius={16} className="mx-4 mb-4 p-4">
           <View className="mb-4 flex-row items-center gap-3">
-            <View className="h-14 w-14 shrink-0 overflow-hidden items-center justify-center rounded-full border border-brand-gold-deep/30 bg-light-surface-alt dark:border-brand-gold/30 dark:bg-[#12220D]/60">
+            <View
+              style={{
+                backgroundColor: isDark
+                  ? "rgba(255, 255, 255, 0.08)"
+                  : "rgba(255, 255, 255, 0.60)",
+                borderColor: isDark
+                  ? "rgba(255, 255, 255, 0.16)"
+                  : "rgba(255, 255, 255, 0.80)",
+              }}
+              className="h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border"
+            >
               {profileImageUri ? (
                 <Image
                   source={{ uri: profileImageUri }}
@@ -382,9 +393,9 @@ export default function SettingsScreen() {
               المزامنة السحابية قريباً
             </Text>
           </View> */}
-        </View>
+        </GlassCard>
 
-        <View className="mx-4 mb-4 rounded-2xl border border-brand-gold/20 bg-light-surface/85 p-4 dark:bg-[#1B2E10]/75">
+        <GlassCard radius={16} className="mx-4 mb-4 p-4">
           <View className="mb-3 flex-row items-center gap-2">
             <BookOpen size={17} color="#E6C27A" />
             <Text
@@ -403,7 +414,15 @@ export default function SettingsScreen() {
             ].map((item) => (
               <View
                 key={item.label}
-                className="min-h-[72px] flex-1 basis-[45%] items-start justify-center rounded-xl border border-brand-gold/10 bg-[#12220D]/[0.04] px-3 py-2 dark:bg-[#12220D]/45"
+                style={{
+                  backgroundColor: isDark
+                    ? "rgba(255, 255, 255, 0.06)"
+                    : "rgba(255, 255, 255, 0.45)",
+                  borderColor: isDark
+                    ? "rgba(255, 255, 255, 0.12)"
+                    : "rgba(255, 255, 255, 0.70)",
+                }}
+                className="min-h-[72px] flex-1 basis-[45%] items-start justify-center rounded-xl border px-3 py-2"
               >
                 <Text
                   size="quote"
@@ -420,9 +439,9 @@ export default function SettingsScreen() {
               </View>
             ))}
           </View>
-        </View>
+        </GlassCard>
 
-        <View className="mx-4 mb-4 rounded-2xl border border-brand-gold/20 bg-light-surface/85 p-4 dark:bg-[#1B2E10]/75">
+        <GlassCard radius={16} className="mx-4 mb-4 p-4">
           <Text
             size="small"
             className="mb-3 font-plex-semibold text-sm text-light-text dark:text-dark-text"
@@ -445,11 +464,23 @@ export default function SettingsScreen() {
                   accessibilityRole="radio"
                   accessibilityState={{ selected: isSelected }}
                   accessibilityLabel={label}
-                  className={`min-h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border ${
-                    isSelected
-                      ? "border-light-accent bg-light-accent-soft dark:border-brand-gold/60 dark:bg-brand-gold/15"
-                      : "border-light-border/70 bg-light-surface-alt dark:border-brand-gold/15 dark:bg-[#12220D]/35"
-                  }`}
+                  style={{
+                    backgroundColor: isSelected
+                      ? isDark
+                        ? "rgba(248, 210, 153, 0.16)"
+                        : "rgba(255, 255, 255, 0.70)"
+                      : isDark
+                        ? "rgba(255, 255, 255, 0.06)"
+                        : "rgba(255, 255, 255, 0.45)",
+                    borderColor: isSelected
+                      ? isDark
+                        ? "rgba(248, 210, 153, 0.50)"
+                        : "rgba(156, 109, 36, 0.35)"
+                      : isDark
+                        ? "rgba(255, 255, 255, 0.12)"
+                        : "rgba(255, 255, 255, 0.70)",
+                  }}
+                  className="min-h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border"
                 >
                   <Icon
                     size={15}
@@ -500,7 +531,7 @@ export default function SettingsScreen() {
               thumbColor={dailyReminderEnabled ? "#E6C27A" : "#F5F8F4"}
             />
           </View>
-        </View>
+        </GlassCard>
 
         {/* <Pressable
           onPress={() => void handleBackup()}
@@ -536,20 +567,25 @@ export default function SettingsScreen() {
               disabled: isBackingUp || isSavingBackup || isRestoring,
               busy: isSavingBackup,
             }}
-            className={`mx-4 mb-4 min-h-12 flex-row items-center gap-3 rounded-2xl border border-brand-gold/20 bg-light-surface/75 px-4 dark:bg-[#1B2E10]/65 ${isBackingUp || isSavingBackup || isRestoring ? "opacity-60" : ""}`}
+            className={`mx-4 mb-4 min-h-12 ${isBackingUp || isSavingBackup || isRestoring ? "opacity-60" : ""}`}
           >
-            {isSavingBackup ? (
-              <ActivityIndicator size="small" color="#E6C27A" />
-            ) : (
-              <Download size={17} color="#E6C27A" />
-            )}
-            <Text
-              size="small"
-              className="flex-1 font-plex-medium text-sm text-light-text dark:text-dark-text"
+            <GlassCard
+              radius={16}
+              className="min-h-12 flex-row items-center gap-3 px-4"
             >
-              {isSavingBackup ? "جارٍ حفظ النسخة..." : "حفظ نسخة على الجهاز"}
-            </Text>
-            <ArrowLeft size={15} color="#9C6D24" />
+              {isSavingBackup ? (
+                <ActivityIndicator size="small" color="#E6C27A" />
+              ) : (
+                <Download size={17} color="#E6C27A" />
+              )}
+              <Text
+                size="small"
+                className="flex-1 font-plex-medium text-sm text-light-text dark:text-dark-text"
+              >
+                {isSavingBackup ? "جارٍ حفظ النسخة..." : "حفظ نسخة على الجهاز"}
+              </Text>
+              <ArrowLeft size={15} color="#9C6D24" />
+            </GlassCard>
           </Pressable>
         )}
 
@@ -562,44 +598,54 @@ export default function SettingsScreen() {
             disabled: isBackingUp || isSavingBackup || isRestoring,
             busy: isRestoring,
           }}
-          className={`mx-4 mb-4 min-h-12 flex-row items-center gap-3 rounded-2xl border border-brand-gold/20 bg-light-surface/75 px-4 dark:bg-[#1B2E10]/65 ${isBackingUp || isSavingBackup || isRestoring ? "opacity-60" : ""}`}
+          className={`mx-4 mb-4 min-h-12 ${isBackingUp || isSavingBackup || isRestoring ? "opacity-60" : ""}`}
         >
-          {isRestoring ? (
-            <ActivityIndicator size="small" color="#E6C27A" />
-          ) : (
-            <Feather size={17} color="#E6C27A" />
-          )}
-          <Text
-            size="small"
-            className="flex-1 font-plex-medium text-sm text-light-text dark:text-dark-text"
+          <GlassCard
+            radius={16}
+            className="min-h-12 flex-row items-center gap-3 px-4"
           >
-            {isRestoring ? "جارٍ استعادة النسخة..." : "استعادة نسخة احتياطية"}
-          </Text>
-          <ArrowLeft size={15} color="#9C6D24" />
+            {isRestoring ? (
+              <ActivityIndicator size="small" color="#E6C27A" />
+            ) : (
+              <Feather size={17} color="#E6C27A" />
+            )}
+            <Text
+              size="small"
+              className="flex-1 font-plex-medium text-sm text-light-text dark:text-dark-text"
+            >
+              {isRestoring ? "جارٍ استعادة النسخة..." : "استعادة نسخة احتياطية"}
+            </Text>
+            <ArrowLeft size={15} color="#9C6D24" />
+          </GlassCard>
         </Pressable>
 
         <Pressable
           // onPress={() => void handleSupportDeveloper()}
           accessibilityRole="button"
           accessibilityLabel="ادعم المطوّر"
-          className="mx-4 mb-4 flex-row items-center gap-3 rounded-2xl border border-brand-gold/20 bg-light-surface/75 px-4 py-3 dark:bg-[#1B2E10]/65"
+          className="mx-4 mb-4"
         >
-          <Coffee size={19} color="#E6C27A" />
-          <View className="min-w-0 flex-1">
-            <Text
-              size="small"
-              className="font-plex-semibold text-sm text-light-text dark:text-dark-text"
-            >
-              ادعم المطوّر
-            </Text>
-            <Text
-              size="caption"
-              className="mt-1 font-plex text-xs leading-5 text-light-muted dark:text-dark-muted"
-            >
-              دعمك يساعدني على مواصلة تطوير تطبيق تأمل وتحسينه.
-            </Text>
-          </View>
-          <ArrowLeft size={15} color="#9C6D24" />
+          <GlassCard
+            radius={16}
+            className="flex-row items-center gap-3 px-4 py-3"
+          >
+            <Coffee size={19} color="#E6C27A" />
+            <View className="min-w-0 flex-1">
+              <Text
+                size="small"
+                className="font-plex-semibold text-sm text-light-text dark:text-dark-text"
+              >
+                ادعم المطوّر
+              </Text>
+              <Text
+                size="caption"
+                className="mt-1 font-plex text-xs leading-5 text-light-muted dark:text-dark-muted"
+              >
+                دعمك يساعدني على مواصلة تطوير تطبيق تأمل وتحسينه.
+              </Text>
+            </View>
+            <ArrowLeft size={15} color="#9C6D24" />
+          </GlassCard>
         </Pressable>
 
         {/* <Pressable

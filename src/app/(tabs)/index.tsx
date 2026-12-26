@@ -11,6 +11,7 @@ import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Heart, User } from "lucide-react-native";
 import { AmbientBackground } from "../../components/AmbientBackground";
+import { GlassCard } from "../../components/GlassCard";
 import { HeroCard } from "../../components/HeroCard";
 import { NoteCard } from "../../components/NoteCard";
 import { useNotesStore } from "../../store/useNotesStore";
@@ -91,7 +92,10 @@ export default function Index() {
           alignSelf: "center",
           width: "100%",
         }}
-        contentContainerStyle={{ paddingTop: 8, paddingBottom: 160 }}
+        contentContainerStyle={{
+          paddingTop: 8,
+          paddingBottom: responsive.scaled(220),
+        }}
         showsVerticalScrollIndicator={false}
       >
         <View
@@ -143,21 +147,29 @@ export default function Index() {
                       width: responsive.scaled(140),
                       height: responsive.scaled(140),
                     }}
-                    className="h-[140px] w-[140px] items-center justify-center rounded-2xl border border-light-border/50 bg-light-surface/75 dark:border-brand-gold/20 dark:bg-dark-surface/45"
+                    className="h-[140px] w-[140px]"
                   >
-                    <Text
-                      size="small"
-                      className="text-brand-gold-deep dark:text-brand-gold text-sm font-plex-semibold"
+                    <GlassCard
+                      radius={16}
+                      className="h-full w-full items-center justify-center"
                     >
-                      عرض الكل
-                    </Text>
+                      <Text
+                        size="small"
+                        className="text-brand-gold-deep dark:text-brand-gold text-sm font-plex-semibold"
+                      >
+                        عرض الكل
+                      </Text>
+                    </GlassCard>
                   </TouchableOpacity>
                 }
               />
             </View>
           ) : (
             !heroNote && (
-              <View className="mx-4 mt-10 items-center overflow-hidden rounded-2xl border border-brand-gold-deep/25 bg-light-surface/75 p-6 dark:border-brand-gold/25 dark:bg-dark-surface/55">
+              <GlassCard
+                radius={16}
+                className="mx-4 mt-10 items-center p-6"
+              >
                 <Text
                   size="body"
                   className="text-light-text dark:text-dark-text font-plex-semibold text-base mb-1"
@@ -170,7 +182,7 @@ export default function Index() {
                 >
                   أضف أول تأمل أو فائدة لتبدأ سجل تدبرك.
                 </Text>
-              </View>
+              </GlassCard>
             )
           )}
 

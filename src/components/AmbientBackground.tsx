@@ -8,8 +8,13 @@ export function AmbientBackground() {
 
   return (
     <View pointerEvents="none" style={styles.container}>
+      {/* Deep emerald/olive base gives translucent glass cards clear depth */}
       <LinearGradient
-        colors={isDark ? ["#0F1B09", "#0A1206"] : ["#D7E1D1", "#E7EEE1"]}
+        colors={
+          isDark
+            ? ["#0C2412", "#08170B", "#040D06"]
+            : ["#CEDBC6", "#DCE6D5", "#E9F0E4"]
+        }
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
         style={styles.base}
@@ -18,13 +23,13 @@ export function AmbientBackground() {
         colors={
           isDark
             ? [
-                "rgba(248, 210, 153, 0.22)",
-                "rgba(231, 185, 115, 0.05)",
+                "rgba(62, 107, 30, 0.42)",
+                "rgba(231, 185, 115, 0.13)",
                 "transparent",
               ]
             : [
-                "rgba(231, 185, 115, 0.20)",
-                "rgba(156, 109, 36, 0.06)",
+                "rgba(231, 185, 115, 0.24)",
+                "rgba(156, 109, 36, 0.08)",
                 "transparent",
               ]
         }
@@ -37,13 +42,13 @@ export function AmbientBackground() {
         colors={
           isDark
             ? [
-                "rgba(27, 46, 16, 0.55)",
-                "rgba(231, 185, 115, 0.08)",
+                "rgba(39, 67, 24, 0.62)",
+                "rgba(231, 185, 115, 0.10)",
                 "transparent",
               ]
             : [
-                "rgba(27, 46, 16, 0.10)",
-                "rgba(231, 185, 115, 0.12)",
+                "rgba(27, 46, 16, 0.12)",
+                "rgba(231, 185, 115, 0.14)",
                 "transparent",
               ]
         }

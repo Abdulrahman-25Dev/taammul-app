@@ -1,4 +1,3 @@
-
 import React, {
   forwardRef,
   useCallback,
@@ -44,6 +43,15 @@ export interface SurahPickerSheetRef {
   dismiss: () => void;
 }
 
+const innerFieldGlass = (isDark: boolean) => ({
+  backgroundColor: isDark
+    ? "rgba(255, 255, 255, 0.06)"
+    : "rgba(255, 255, 255, 0.45)",
+  borderColor: isDark
+    ? "rgba(255, 255, 255, 0.14)"
+    : "rgba(255, 255, 255, 0.70)",
+});
+
 function normalizeSearch(value: string): string {
   const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
   const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
@@ -74,9 +82,13 @@ const SurahPickerSheet = forwardRef<
 
   const isDark = useColorScheme() === "dark";
 
-  // Native props that cannot consume NativeWind classes still need the exact
-  // Tailwind theme values (dark-* / light-* tokens from tailwind.config.js).
-  const sheetBackgroundColor = isDark ? "#0F1B09" : "#D7E1D1";
+  // Translucent glass surface for the bottom sheet modal
+  const sheetBackgroundColor = isDark
+    ? "rgba(15, 27, 9, 0.90)"
+    : "rgba(215, 225, 209, 0.92)";
+  const sheetBorderColor = isDark
+    ? "rgba(255, 255, 255, 0.14)"
+    : "rgba(255, 255, 255, 0.65)";
   const themeTextColor = isDark ? "#F5F8F4" : "#12230B";
   const themeMutedColor = isDark ? "#B8C6B3" : "#3A4F31";
 
@@ -135,13 +147,18 @@ const SurahPickerSheet = forwardRef<
         <TouchableOpacity
           activeOpacity={0.7}
           onPress={() => handleSelect(item)}
-          className="min-h-[68px] flex-row-reverse items-center border-b border-light-border py-2.5 px-1 dark:border-dark-border"
+          className={`min-h-[68px] flex-row-reverse items-center border-b border-white/10 py-2.5 px-2 rounded-xl ${
+            isSelected
+              ? "bg-brand-gold-deep/15 dark:bg-brand-gold/15"
+              : ""
+          }`}
         >
           <View
+            style={!isSelected ? innerFieldGlass(isDark) : undefined}
             className={`h-[38px] w-[38px] items-center justify-center rounded-xl ${
               isSelected
                 ? "bg-brand-gold-deep dark:bg-brand-gold"
-                : "bg-light-surface dark:bg-dark-surface"
+                : "border"
             }`}
           >
             <Text
@@ -173,7 +190,7 @@ const SurahPickerSheet = forwardRef<
         </TouchableOpacity>
       );
     },
-    [handleSelect, selectedSurahNumber]
+    [handleSelect, isDark, selectedSurahNumber]
   );
 
   return (
@@ -190,9 +207,14 @@ const SurahPickerSheet = forwardRef<
         backgroundColor: sheetBackgroundColor,
         borderTopLeftRadius: 28,
         borderTopRightRadius: 28,
+        borderWidth: 1,
+        borderColor: sheetBorderColor,
+        borderBottomWidth: 0,
       }}
       handleIndicatorStyle={{
-        backgroundColor: themeMutedColor,
+        backgroundColor: isDark
+          ? "rgba(255, 255, 255, 0.35)"
+          : "rgba(18, 35, 11, 0.25)",
         width: 42,
       }}
     >
@@ -207,14 +229,18 @@ const SurahPickerSheet = forwardRef<
 
           <TouchableOpacity
             onPress={() => bottomSheetRef.current?.dismiss()}
-            className="h-[38px] w-[38px] items-center justify-center rounded-xl bg-light-surface dark:bg-dark-surface"
+            style={innerFieldGlass(isDark)}
+            className="h-[38px] w-[38px] items-center justify-center rounded-xl border"
           >
             <X size={20} color={themeTextColor} />
           </TouchableOpacity>
         </View>
 
         {/* Search */}
-        <View className="h-[50px] flex-row items-center gap-2.5 rounded-[14px] border border-light-border bg-light-surface px-3.5 dark:border-dark-border dark:bg-dark-surface">
+        <View
+          style={innerFieldGlass(isDark)}
+          className="h-[50px] flex-row items-center gap-2.5 rounded-[14px] border px-3.5"
+        >
           <Search size={19} color={themeMutedColor} />
 
           <BottomSheetTextInput

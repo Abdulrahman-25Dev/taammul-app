@@ -6,6 +6,7 @@ import {
   useColorScheme,
 } from "react-native";
 import { AlertTriangle, Info, Trash2 } from "lucide-react-native";
+import { GlassCard } from "./GlassCard";
 import { ResponsiveText as Text } from "./ResponsiveText";
 import { useResponsive } from "../constants/responsive";
 
@@ -19,6 +20,15 @@ type CustomAlertProps = {
   onConfirm: () => void;
   onCancel: () => void;
 };
+
+const innerFieldGlass = (isDark: boolean) => ({
+  backgroundColor: isDark
+    ? "rgba(255, 255, 255, 0.06)"
+    : "rgba(255, 255, 255, 0.45)",
+  borderColor: isDark
+    ? "rgba(255, 255, 255, 0.14)"
+    : "rgba(255, 255, 255, 0.70)",
+});
 
 export function CustomAlert({
   visible,
@@ -50,56 +60,70 @@ export function CustomAlert({
         <Pressable
           onPress={(event) => event.stopPropagation()}
           style={{ maxWidth: responsive.scaled(420) }}
-          className="w-full max-w-[420px] self-center rounded-3xl border border-brand-gold-deep/25 bg-light-surface p-5 dark:border-[#E6C27A]/25 dark:bg-[#1B2E10]"
+          className="w-full max-w-[420px] self-center"
         >
-          <View
-            className={`mb-4 h-11 w-11 self-center items-center justify-center rounded-full ${
-              isDestructive
-                ? "bg-[#B85842]/10"
-                : "bg-brand-gold-deep/10 dark:bg-[#E6C27A]/10"
-            }`}
-          >
-            <Icon size={20} color={iconColor} strokeWidth={2} />
-          </View>
-
-          <Text size="large" className="mb-2 text-center font-plex-bold text-lg text-light-text dark:text-dark-text">
-            {title}
-          </Text>
-          <Text size="small" lineHeight={24} className="mb-6 text-center font-plex text-sm leading-6 text-light-muted dark:text-dark-muted">
-            {message}
-          </Text>
-
-          <View className="flex-row gap-2">
-            {cancelText ? (
-              <TouchableOpacity
-                onPress={onCancel}
-                activeOpacity={0.8}
-                accessibilityRole="button"
-                className="flex-1 items-center rounded-xl border border-light-border bg-light-surface-alt/60 px-4 py-3 dark:border-white/10 dark:bg-white/5"
-              >
-                <Text size="small" className="font-plex-semibold text-sm text-light-text dark:text-dark-text">
-                  {cancelText}
-                </Text>
-              </TouchableOpacity>
-            ) : null}
-            <TouchableOpacity
-              onPress={onConfirm}
-              activeOpacity={0.8}
-              accessibilityRole="button"
-              className={`flex-1 items-center rounded-xl px-4 py-3 ${
-                isDestructive ? "bg-[#B85842]" : "bg-[#E6C27A]"
+          <GlassCard radius={24} className="p-5">
+            <View
+              style={
+                !isDestructive ? innerFieldGlass(isDark) : undefined
+              }
+              className={`mb-4 h-11 w-11 self-center items-center justify-center rounded-full ${
+                isDestructive ? "bg-[#B85842]/15" : "border"
               }`}
             >
-              <Text
-                size="small"
-                className={`font-plex-bold text-sm ${
-                  isDestructive ? "text-white" : "text-[#12220D]"
+              <Icon size={20} color={iconColor} strokeWidth={2} />
+            </View>
+
+            <Text
+              size="large"
+              className="mb-2 text-center font-plex-bold text-lg text-light-text dark:text-dark-text"
+            >
+              {title}
+            </Text>
+            <Text
+              size="small"
+              lineHeight={24}
+              className="mb-6 text-center font-plex text-sm leading-6 text-light-muted dark:text-dark-muted"
+            >
+              {message}
+            </Text>
+
+            <View className="flex-row gap-2">
+              {cancelText ? (
+                <TouchableOpacity
+                  onPress={onCancel}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  style={innerFieldGlass(isDark)}
+                  className="flex-1 items-center rounded-xl border px-4 py-3"
+                >
+                  <Text
+                    size="small"
+                    className="font-plex-semibold text-sm text-light-text dark:text-dark-text"
+                  >
+                    {cancelText}
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
+              <TouchableOpacity
+                onPress={onConfirm}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                className={`flex-1 items-center rounded-xl px-4 py-3 ${
+                  isDestructive ? "bg-[#B85842]" : "bg-[#E6C27A]"
                 }`}
               >
-                {confirmText}
-              </Text>
-            </TouchableOpacity>
-          </View>
+                <Text
+                  size="small"
+                  className={`font-plex-bold text-sm ${
+                    isDestructive ? "text-white" : "text-[#12220D]"
+                  }`}
+                >
+                  {confirmText}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </GlassCard>
         </Pressable>
       </Pressable>
     </Modal>

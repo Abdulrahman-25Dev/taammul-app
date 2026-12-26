@@ -1,3 +1,4 @@
+
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react";
 import {
   FlatList,
@@ -26,6 +27,7 @@ import {
   X,
 } from "lucide-react-native";
 import { AmbientBackground } from "../../components/AmbientBackground";
+import { GlassCard } from "../../components/GlassCard";
 import { useNotesStore } from "../../store/useNotesStore";
 import { getAllSurahs, getAyahText } from "../../services/quranService";
 import type { NoteType, NoteWithTags, Tag } from "../../types";
@@ -37,24 +39,59 @@ import {
 import { useResponsive } from "../../constants/responsive";
 
 const SURAHS = getAllSurahs();
+const SUGGESTED_TAGS = ["السكينة", "الذكر", "الصبر", "الدعاء", "الشكر"];
+const HADITH_PREFIX = "قال رسول الله ﷺ:";
+
 const TYPE_LABELS: Record<NoteType, string> = {
   ayah: "آية",
   hadith: "حديث",
   reflection: "خاطرة",
 };
+
 const TYPE_OPTIONS: NoteType[] = ["ayah", "hadith", "reflection"];
+
+const innerFieldGlass = (isDark: boolean) => ({
+  backgroundColor: isDark
+    ? "rgba(255, 255, 255, 0.06)"
+    : "rgba(255, 255, 255, 0.45)",
+  borderColor: isDark
+    ? "rgba(255, 255, 255, 0.14)"
+    : "rgba(255, 255, 255, 0.70)",
+});
+
+// فصل البادئة عن متن الحديث، سواء كانت موجودة أو لا.
+function getHadithBody(value?: string | null): string {
+  if (!value) return "";
+
+  const trimmed = value.trim();
+
+  if (trimmed.startsWith(HADITH_PREFIX)) {
+    return trimmed.slice(HADITH_PREFIX.length).trimStart();
+  }
+
+  return trimmed;
+}
+
+// توحيد تخزين الحديث مع منع تكرار البادئة.
+function formatHadithText(value?: string | null): string {
+  const body = getHadithBody(value);
+  return body ? `${HADITH_PREFIX} ${body}` : "";
+}
 
 function getNoteType(note: NoteWithTags): NoteType {
   if (note.type) return note.type;
   if (note.ayahText || note.surahName || note.ayahNumber) return "ayah";
-  if (note.hadithText || note.hadithNarrator || note.hadithSource) return "hadith";
+  if (note.hadithText || note.hadithNarrator || note.hadithSource)
+    return "hadith";
   return "reflection";
 }
 
 function formatDate(timestamp: number): string {
   const date = new Date(timestamp);
-  if (!Number.isFinite(timestamp) || Number.isNaN(date.getTime()))
+
+  if (!Number.isFinite(timestamp) || Number.isNaN(date.getTime())) {
     return "غير متوفر";
+  }
 
   return date.toLocaleString("ar", {
     day: "numeric",
@@ -76,14 +113,16 @@ export default function NoteDetailScreen() {
   const responsive = useResponsive();
   const isDark = useColorScheme() === "dark";
   const { id } = useLocalSearchParams<{ id: string }>();
+
   const notes = useNotesStore((state) => state.notes);
   const loadNotes = useNotesStore((state) => state.loadNotes);
   const updateNote = useNotesStore((state) => state.updateNote);
   const deleteNote = useNotesStore((state) => state.deleteNote);
   const favoriteNoteIds = useNotesStore((state) => state.favoriteNoteIds);
   const toggleFavorite = useNotesStore((state) => state.toggleFavorite);
+
   const note = notes.find((item) => item.id === id);
-  const isFavorite = favoriteNoteIds.includes(id);
+  const isFavorite = id ? favoriteNoteIds.includes(id) : false;
 
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<NoteWithTags | null>(null);
@@ -94,6 +133,7 @@ export default function NoteDetailScreen() {
   const [validationAlertMessage, setValidationAlertMessage] = useState<
     string | null
   >(null);
+
   const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
@@ -104,7 +144,9 @@ export default function NoteDetailScreen() {
     () => SURAHS.find((surah) => surah.surahName === draft?.surahName),
     [draft?.surahName],
   );
+
   const parsedAyahNumber = draft?.ayahNumber ?? NaN;
+
   const resolvedAyahText =
     selectedSurah && Number.isInteger(parsedAyahNumber)
       ? getAyahText(selectedSurah.surahNumber, parsedAyahNumber)
@@ -112,11 +154,15 @@ export default function NoteDetailScreen() {
 
   const startEditing = () => {
     if (!note) return;
+
     setDraft({
       ...note,
       type: getNoteType(note),
+      // نخزن متن الحديث فقط في حالة التعديل.
+      hadithText: getHadithBody(note.hadithText),
       tags: note.tags.map((tag) => ({ ...tag })),
     });
+
     setNewTag("");
     setIsEditing(true);
   };
@@ -134,7 +180,9 @@ export default function NoteDetailScreen() {
 
   const handleShare = async () => {
     if (!note) return;
+
     const noteType = getNoteType(note);
+
     const reference =
       noteType === "ayah"
         ? [note.surahName, note.ayahNumber ? `الآية ${note.ayahNumber}` : ""]
@@ -145,13 +193,21 @@ export default function NoteDetailScreen() {
               .filter(Boolean)
               .join(" - ") || undefined
           : undefined;
+
     const header =
       noteType === "ayah"
         ? `آية${reference ? ` - ${reference}` : ""}`
         : noteType === "hadith"
           ? `حديث${reference ? ` - ${reference}` : ""}`
           : "خاطرة";
-    const quote = noteType === "ayah" ? note.ayahText : note.hadithText;
+
+    const quote =
+      noteType === "ayah"
+        ? note.ayahText
+        : noteType === "hadith"
+          ? formatHadithText(note.hadithText)
+          : undefined;
+
     const message = [
       header,
       quote?.trim(),
@@ -171,24 +227,33 @@ export default function NoteDetailScreen() {
 
   const confirmDelete = async () => {
     if (!note) return;
+
     try {
       await deleteNote(note.id);
       setDeleteAlertVisible(false);
       router.back();
     } catch (error) {
       console.error("Failed to delete note.", error);
+      setDeleteAlertVisible(false);
       setValidationAlertMessage("تعذر حذف التأمل. حاول مرة أخرى.");
     }
   };
 
   const handleSave = async () => {
     if (!note || !draft) return;
+
     if (!draft.text.trim()) {
       setValidationAlertMessage("فضلاً اكتب نص التأمل أو الفائدة أولاً.");
       return;
     }
 
+    if (draft.type === "hadith" && !getHadithBody(draft.hadithText)) {
+      setValidationAlertMessage("فضلاً اكتب متن الحديث أولاً.");
+      return;
+    }
+
     let ayahText: string | undefined;
+
     if (draft.type === "ayah") {
       if (!selectedSurah || !Number.isInteger(parsedAyahNumber)) {
         setValidationAlertMessage("فضلاً اختر السورة وأدخل رقم الآية.");
@@ -197,6 +262,7 @@ export default function NoteDetailScreen() {
 
       ayahText =
         getAyahText(selectedSurah.surahNumber, parsedAyahNumber) ?? undefined;
+
       if (!ayahText) {
         setValidationAlertMessage(
           `رقم الآية يجب أن يكون بين 1 و ${selectedSurah.ayahCount}.`,
@@ -212,22 +278,32 @@ export default function NoteDetailScreen() {
         text: draft.text.trim(),
         type: draft.type,
         tags: draft.tags,
+
         surahName:
           draft.type === "ayah" ? selectedSurah?.surahName : draft.surahName,
+
         ayahNumber:
           draft.type === "ayah" ? parsedAyahNumber : draft.ayahNumber,
+
         ayahText: draft.type === "ayah" ? ayahText : draft.ayahText,
+
+        // إعادة إضافة البادئة عند الحفظ دون تكرارها.
         hadithText:
-          draft.type === "hadith" ? draft.hadithText?.trim() : draft.hadithText,
+          draft.type === "hadith"
+            ? formatHadithText(draft.hadithText)
+            : draft.hadithText,
+
         hadithNarrator:
           draft.type === "hadith"
             ? draft.hadithNarrator?.trim()
             : draft.hadithNarrator,
+
         hadithSource:
           draft.type === "hadith"
             ? draft.hadithSource?.trim()
             : draft.hadithSource,
       });
+
       setDraft(null);
       setIsEditing(false);
     } catch (error) {
@@ -238,6 +314,7 @@ export default function NoteDetailScreen() {
 
   const handleToggleFavorite = async () => {
     if (!note) return;
+
     try {
       await toggleFavorite(note.id);
     } catch (error) {
@@ -248,15 +325,24 @@ export default function NoteDetailScreen() {
 
   const addTag = () => {
     if (!draft) return;
+
     const name = newTag.trim().replace(/^#/, "").trim();
+
     if (!name || draft.tags.some((tag) => tag.name === name)) return;
-    setDraft({ ...draft, tags: [...draft.tags, createTag(name)] });
+
+    setDraft({
+      ...draft,
+      tags: [...draft.tags, createTag(name)],
+    });
+
     setNewTag("");
   };
 
   const addSuggestedTag = (name: string) => {
     if (!draft) return;
+
     const isSelected = draft.tags.some((tag) => tag.name === name);
+
     setDraft({
       ...draft,
       tags: isSelected
@@ -273,32 +359,55 @@ export default function NoteDetailScreen() {
   if (!note) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-light-bg px-6 dark:bg-dark-bg">
-        <View className="w-full items-center rounded-3xl border border-brand-gold-deep/25 bg-light-surface/70 p-6 dark:border-brand-gold/25 dark:bg-dark-surface/65">
-          <Text size="large" className="mb-2 text-center font-plex-bold text-lg text-light-text dark:text-dark-text">
+        <AmbientBackground />
+
+        <GlassCard radius={24} className="w-full items-center p-6">
+          <Text
+            size="large"
+            className="mb-2 text-center font-plex-bold text-lg text-light-text dark:text-dark-text"
+          >
             لم يتم العثور على التأمل
           </Text>
-          <Text size="small" lineHeight={24} className="mb-5 text-center font-plex text-sm leading-6 text-light-muted dark:text-dark-muted">
+
+          <Text
+            size="small"
+            lineHeight={24}
+            className="mb-5 text-center font-plex text-sm leading-6 text-light-muted dark:text-dark-muted"
+          >
             ربما تم حذف هذا التأمل أو أن الرابط غير صالح.
           </Text>
+
           <TouchableOpacity
             onPress={() => router.back()}
             className="flex-row items-center gap-2 rounded-xl bg-brand-gold-deep px-5 py-3 dark:bg-brand-gold"
             activeOpacity={0.8}
           >
             <ArrowRight size={17} color="#12220D" />
-            <Text size="small" className="font-plex-semibold text-sm text-[#12220D]">
+
+            <Text
+              size="small"
+              className="font-plex-semibold text-sm text-[#12220D]"
+            >
               العودة
             </Text>
           </TouchableOpacity>
-        </View>
+        </GlassCard>
       </SafeAreaView>
     );
   }
 
   const displayedNote = isEditing && draft ? draft : note;
   const noteType = getNoteType(displayedNote);
+
   const quote =
-    noteType === "ayah" ? displayedNote.ayahText : displayedNote.hadithText;
+    noteType === "ayah"
+      ? displayedNote.ayahText
+      : noteType === "hadith"
+        ? getHadithBody(displayedNote.hadithText)
+        : undefined;
+
+  const accentIconColor = isDark ? "#E6C27A" : "#9C6D24";
+
   const noteActions = (
     <View className="mt-4 flex-row justify-end gap-2">
       <TouchableOpacity
@@ -308,27 +417,28 @@ export default function NoteDetailScreen() {
         accessibilityLabel={
           isFavorite ? "إزالة من المفضلة" : "إضافة إلى المفضلة"
         }
+        style={innerFieldGlass(isDark)}
         className={`min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border ${
-          isFavorite
-            ? "border-brand-gold/35 bg-brand-gold/10"
-            : "border-brand-gold-deep/15 bg-[#12220D]/5 dark:border-brand-gold/15 dark:bg-[#1B2E10]/50"
+          isFavorite ? "border-brand-gold/40 bg-brand-gold/15" : ""
         }`}
         activeOpacity={0.75}
       >
         <Heart
           size={19}
-          color={isFavorite ? "#E6C27A" : "#9C6D24"}
+          color={isFavorite ? "#E6C27A" : accentIconColor}
           fill={isFavorite ? "#E6C27A" : "transparent"}
         />
       </TouchableOpacity>
+
       <TouchableOpacity
         onPress={() => void handleShare()}
         accessibilityRole="button"
         accessibilityLabel="مشاركة التأمل"
-        className="min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-brand-gold-deep/15 bg-[#12220D]/5 dark:border-brand-gold/15 dark:bg-[#1B2E10]/50"
+        style={innerFieldGlass(isDark)}
+        className="min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border"
         activeOpacity={0.75}
       >
-        <Share2 size={18} color="#9C6D24" />
+        <Share2 size={18} color={accentIconColor} />
       </TouchableOpacity>
     </View>
   );
@@ -339,11 +449,13 @@ export default function NoteDetailScreen() {
       edges={["top"]}
     >
       <AmbientBackground />
+
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        <View
+        <GlassCard
+          radius={16}
           style={{
             width: Math.max(
               0,
@@ -354,7 +466,7 @@ export default function NoteDetailScreen() {
             ),
             alignSelf: "center",
           }}
-          className="mt-2 flex-row items-center justify-between rounded-2xl border border-brand-gold-deep/25 bg-light-surface/70 px-4 py-3 dark:border-brand-gold/25 dark:bg-dark-surface/65"
+          className="mt-2 flex-row items-center justify-between px-4 py-3"
         >
           <TouchableOpacity
             onPress={() => router.back()}
@@ -363,11 +475,16 @@ export default function NoteDetailScreen() {
             className="rounded-xl p-2"
             activeOpacity={0.75}
           >
-            <ArrowRight size={20} color="#9C6D24" />
+            <ArrowRight size={20} color={accentIconColor} />
           </TouchableOpacity>
-          <Text size="body" className="font-plex-bold text-base text-light-text dark:text-dark-text">
+
+          <Text
+            size="body"
+            className="font-plex-bold text-base text-light-text dark:text-dark-text"
+          >
             {isEditing ? "تعديل التأمل" : "تفاصيل التأمل"}
           </Text>
+
           {isEditing ? (
             <TouchableOpacity
               onPress={cancelEditing}
@@ -375,7 +492,7 @@ export default function NoteDetailScreen() {
               className="min-h-[40px] min-w-[40px] items-center justify-center rounded-xl"
               activeOpacity={0.75}
             >
-              <X size={20} color="#9C6D24" />
+              <X size={20} color={accentIconColor} />
             </TouchableOpacity>
           ) : (
             <View className="flex-row items-center gap-0.5">
@@ -386,8 +503,9 @@ export default function NoteDetailScreen() {
                 className="min-h-[40px] min-w-[40px] items-center justify-center rounded-xl"
                 activeOpacity={0.75}
               >
-                <Pencil size={18} color="#9C6D24" />
+                <Pencil size={18} color={accentIconColor} />
               </TouchableOpacity>
+
               <TouchableOpacity
                 onPress={handleDelete}
                 accessibilityRole="button"
@@ -399,7 +517,7 @@ export default function NoteDetailScreen() {
               </TouchableOpacity>
             </View>
           )}
-        </View>
+        </GlassCard>
 
         <ScrollView
           ref={scrollViewRef}
@@ -416,15 +534,21 @@ export default function NoteDetailScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View className="mb-5 self-start rounded-full border border-brand-gold-deep/30 bg-brand-gold-deep/10 px-3 py-1.5 dark:border-brand-gold/30 dark:bg-brand-gold/10">
-            <Text size="caption" className="font-plex-semibold text-xs text-brand-gold-deep dark:text-brand-gold">
+          <View
+            style={innerFieldGlass(isDark)}
+            className="mb-5 self-start rounded-full border px-3 py-1.5"
+          >
+            <Text
+              size="caption"
+              className="font-plex-semibold text-xs text-brand-gold-deep dark:text-brand-gold"
+            >
               {TYPE_LABELS[noteType]}
             </Text>
           </View>
 
           {isEditing && draft ? (
             <>
-              <View className="mb-5 flex-row overflow-hidden rounded-2xl border border-brand-gold-deep/25 bg-light-surface/65 p-1.5 dark:border-brand-gold/25 dark:bg-dark-surface/60">
+              <GlassCard radius={16} className="mb-5 flex-row p-1.5">
                 {TYPE_OPTIONS.map((type) => (
                   <TouchableOpacity
                     key={type}
@@ -448,45 +572,66 @@ export default function NoteDetailScreen() {
                     </Text>
                   </TouchableOpacity>
                 ))}
-              </View>
+              </GlassCard>
 
               {draft.type === "ayah" ? (
-                <View className="mb-5 rounded-2xl border border-brand-gold-deep/25 bg-light-surface/65 p-4 dark:border-brand-gold/25 dark:bg-dark-surface/55">
-                  <Text size="small" className="mb-3 font-plex-semibold text-sm text-light-text dark:text-dark-text">
+                <GlassCard radius={16} className="mb-5 p-4">
+                  <Text
+                    size="small"
+                    className="mb-3 font-plex-semibold text-sm text-light-text dark:text-dark-text"
+                  >
                     مرجع الآية
                   </Text>
+
                   <View className="flex-row gap-3">
                     <TouchableOpacity
                       onPress={() => setSurahPickerVisible(true)}
-                      className="flex-1 flex-row-reverse items-center justify-between rounded-xl border border-brand-gold-deep/20 bg-light-surface/75 px-3.5 py-3 dark:border-brand-gold/20 dark:bg-[#1B2E10]/40"
+                      style={innerFieldGlass(isDark)}
+                      className="flex-1 flex-row-reverse items-center justify-between rounded-xl border px-3.5 py-3"
                       activeOpacity={0.8}
                     >
-                      <Text size="small" className="font-plex-medium text-sm text-light-text dark:text-dark-text">
+                      <Text
+                        size="small"
+                        className="font-plex-medium text-sm text-light-text dark:text-dark-text"
+                      >
                         {selectedSurah?.surahName ?? "اختر السورة"}
                       </Text>
-                      <Text size="caption" className="font-plex text-xs text-brand-gold-deep dark:text-brand-gold">
+
+                      <Text
+                        size="caption"
+                        className="font-plex text-xs text-brand-gold-deep dark:text-brand-gold"
+                      >
                         السورة
                       </Text>
                     </TouchableOpacity>
-                    <TextInput
-                      size="small"
-                      value={
-                        draft.ayahNumber !== undefined
-                          ? String(draft.ayahNumber)
-                          : ""
-                      }
-                      onChangeText={(value) =>
-                        setDraft({
-                          ...draft,
-                          ayahNumber: value.trim() ? Number(value) : undefined,
-                        })
-                      }
-                      keyboardType="number-pad"
-                      placeholder="رقم الآية"
-                      placeholderTextColor="#6B7863"
-                      className="w-28 rounded-xl border border-brand-gold-deep/20 bg-light-surface/75 px-3 py-3 text-center font-plex text-sm text-light-text dark:border-brand-gold/20 dark:bg-[#1B2E10]/40 dark:text-dark-text"
-                    />
+
+                    <View
+                      style={innerFieldGlass(isDark)}
+                      className="w-28 overflow-hidden rounded-xl border"
+                    >
+                      <TextInput
+                        size="small"
+                        value={
+                          draft.ayahNumber !== undefined
+                            ? String(draft.ayahNumber)
+                            : ""
+                        }
+                        onChangeText={(value) =>
+                          setDraft({
+                            ...draft,
+                            ayahNumber: value.trim()
+                              ? Number(value)
+                              : undefined,
+                          })
+                        }
+                        keyboardType="number-pad"
+                        placeholder="رقم الآية"
+                        placeholderTextColor="#6B7863"
+                        className="px-3 py-3 text-center font-plex text-sm text-light-text dark:text-dark-text"
+                      />
+                    </View>
                   </View>
+
                   {resolvedAyahText || draft.ayahText ? (
                     <Text
                       size="quote"
@@ -497,84 +642,143 @@ export default function NoteDetailScreen() {
                       {resolvedAyahText ?? draft.ayahText}
                     </Text>
                   ) : null}
-                </View>
+                </GlassCard>
               ) : null}
 
+              {/* تعديل الحديث */}
               {draft.type === "hadith" ? (
-                <View className="mb-5 rounded-2xl border border-brand-gold-deep/25 bg-light-surface/65 p-4 dark:border-brand-gold/25 dark:bg-dark-surface/55">
-                  <Text size="small" className="mb-2 font-plex-semibold text-sm text-light-text dark:text-dark-text">
+                <GlassCard radius={16} className="mb-5 p-4">
+                  <Text
+                    size="small"
+                    className="mb-2 font-plex-semibold text-sm text-light-text dark:text-dark-text"
+                  >
                     نص الحديث
                   </Text>
+
+                  <View
+                    style={innerFieldGlass(isDark)}
+                    className="mb-4 min-h-28 overflow-hidden rounded-xl border p-3"
+                  >
+                    {/* البادئة الثابتة */}
+                    <Text
+                      size="body"
+                      lineHeight={24}
+                      className="mb-1 font-plex-semibold text-sm text-light-muted dark:text-dark-muted"
+                      // style={{ writingDirection: "rtl" }}
+                    >
+                      قال رسول الله ﷺ:
+                    </Text>
+
+                    {/* متن الحديث فقط */}
+                    <TextInput
+                      size="small"
+                      lineHeight={24}
+                      value={getHadithBody(draft.hadithText)}
+                      onChangeText={(value) =>
+                        setDraft({ ...draft, hadithText: value })
+                      }
+                      multiline
+                      placeholder="اكتب متن الحديث هنا..."
+                      placeholderTextColor="#6B7863"
+                      className="min-h-20 font-plex text-sm leading-6 text-right text-brand-gold-deep dark:text-brand-gold"
+                      textAlign="right"
+                      textAlignVertical="top"
+                      style={{
+                        writingDirection: "rtl",
+                        textAlignVertical: "top",
+                      }}
+                    />
+                  </View>
+
+                  <Text
+                    size="caption"
+                    className="mb-2 font-plex-medium text-xs text-light-muted dark:text-dark-muted"
+                  >
+                    الراوي
+                  </Text>
+
+                  <View
+                    style={innerFieldGlass(isDark)}
+                    className="mb-4 overflow-hidden rounded-xl border"
+                  >
+                    <TextInput
+                      size="small"
+                      value={draft.hadithNarrator ?? ""}
+                      onChangeText={(value) =>
+                        setDraft({ ...draft, hadithNarrator: value })
+                      }
+                      placeholder="مثال: أبو هريرة رضي الله عنه"
+                      placeholderTextColor="#6B7863"
+                      className="px-3 py-3 font-plex text-sm text-right text-light-text dark:text-dark-text"
+                      style={{ writingDirection: "rtl" }}
+                    />
+                  </View>
+
+                  <Text
+                    size="caption"
+                    className="mb-2 font-plex-medium text-xs text-light-muted dark:text-dark-muted"
+                  >
+                    المصدر / التخريج
+                  </Text>
+
+                  <View
+                    style={innerFieldGlass(isDark)}
+                    className="overflow-hidden rounded-xl border"
+                  >
+                    <TextInput
+                      size="small"
+                      value={draft.hadithSource ?? ""}
+                      onChangeText={(value) =>
+                        setDraft({ ...draft, hadithSource: value })
+                      }
+                      placeholder="أدخل مصدر الحديث"
+                      placeholderTextColor="#6B7863"
+                      className="px-3 py-3 font-plex text-sm text-right text-light-text dark:text-dark-text"
+                      style={{ writingDirection: "rtl" }}
+                    />
+                  </View>
+                </GlassCard>
+              ) : null}
+
+              <View className="mb-5">
+                <Text
+                  size="small"
+                  className="mb-2 font-plex-semibold text-sm text-light-text dark:text-dark-text"
+                >
+                  نص التأمل / الفائدة
+                </Text>
+
+                <GlassCard radius={16} className="min-h-40 p-4">
                   <TextInput
                     size="small"
-                    lineHeight={24}
-                    value={draft.hadithText ?? ""}
+                    lineHeight={28}
+                    value={draft.text}
                     onChangeText={(value) =>
-                      setDraft({ ...draft, hadithText: value })
+                      setDraft({ ...draft, text: value })
                     }
+                    onFocus={() => {
+                      setTimeout(() => {
+                        scrollViewRef.current?.scrollToEnd({ animated: true });
+                      }, 180);
+                    }}
                     multiline
-                    placeholder="اكتب نص الحديث..."
+                    maxLength={500}
+                    placeholder="اكتب تأملك هنا..."
                     placeholderTextColor="#6B7863"
-                    className="mb-4 min-h-24 rounded-xl border border-brand-gold-deep/20 bg-light-surface/75 p-3 font-plex text-sm leading-6 text-right text-light-text dark:border-brand-gold/20 dark:bg-[#1B2E10]/40 dark:text-dark-text"
+                    className="min-h-32 font-plex text-sm leading-7 text-right text-light-text dark:text-dark-text"
                     textAlignVertical="top"
                     style={{ writingDirection: "rtl" }}
                   />
-                  <Text size="caption" className="mb-2 font-plex-medium text-xs text-light-muted dark:text-dark-muted">
-                    الراوي
-                  </Text>
-                  <TextInput
-                    size="small"
-                    value={draft.hadithNarrator ?? ""}
-                    onChangeText={(value) =>
-                      setDraft({ ...draft, hadithNarrator: value })
-                    }
-                    placeholder="مثال: أبو هريرة رضي الله عنه"
-                    placeholderTextColor="#6B7863"
-                    className="mb-4 rounded-xl border border-brand-gold-deep/20 bg-light-surface/75 px-3 py-3 font-plex text-sm text-right text-light-text dark:border-brand-gold/20 dark:bg-[#1B2E10]/40 dark:text-dark-text"
-                    style={{ writingDirection: "rtl" }}
-                  />
-                  <Text size="caption" className="mb-2 font-plex-medium text-xs text-light-muted dark:text-dark-muted">
-                    المصدر / التخريج
-                  </Text>
-                  <TextInput
-                    size="small"
-                    value={draft.hadithSource ?? ""}
-                    onChangeText={(value) =>
-                      setDraft({ ...draft, hadithSource: value })
-                    }
-                    placeholder="أدخل مصدر الحديث"
-                    placeholderTextColor="#6B7863"
-                    className="rounded-xl border border-brand-gold-deep/20 bg-light-surface/75 px-3 py-3 font-plex text-sm text-right text-light-text dark:border-brand-gold/20 dark:bg-[#1B2E10]/40 dark:text-dark-text"
-                    style={{ writingDirection: "rtl" }}
-                  />
-                </View>
-              ) : null}
+                </GlassCard>
+              </View>
 
-              <Text size="small" className="mb-2 font-plex-semibold text-sm text-light-text dark:text-dark-text">
-                نص التأمل / الفائدة
-              </Text>
-              <TextInput
+              <Text
                 size="small"
-                lineHeight={28}
-                value={draft.text}
-                onChangeText={(value) => setDraft({ ...draft, text: value })}
-                onFocus={() => {
-                  setTimeout(() => {
-                    scrollViewRef.current?.scrollToEnd({ animated: true });
-                  }, 180);
-                }}
-                multiline
-                maxLength={500}
-                placeholder="اكتب تأملك هنا..."
-                placeholderTextColor="#6B7863"
-                className="mb-5 min-h-40 rounded-2xl border border-brand-gold-deep/25 bg-light-surface/65 p-4 font-plex text-sm leading-7 text-right text-light-text dark:border-brand-gold/25 dark:bg-dark-surface/55 dark:text-dark-text"
-                textAlignVertical="top"
-                style={{ writingDirection: "rtl" }}
-              />
-
-              <Text size="small" className="mb-2 font-plex-semibold text-sm text-light-text dark:text-dark-text">
+                className="mb-2 font-plex-semibold text-sm text-light-text dark:text-dark-text"
+              >
                 الوسوم
               </Text>
+
               <View className="mb-6 flex-row flex-wrap gap-2">
                 {draft.tags.map((tag) => (
                   <TouchableOpacity
@@ -582,28 +786,41 @@ export default function NoteDetailScreen() {
                     onPress={() =>
                       setDraft({
                         ...draft,
-                        tags: draft.tags.filter((item) => item.id !== tag.id),
+                        tags: draft.tags.filter(
+                          (item) => item.id !== tag.id,
+                        ),
                       })
                     }
-                    className="flex-row items-center gap-1 rounded-full border border-brand-gold-deep/30 bg-brand-gold-deep/10 px-3 py-1.5 dark:border-brand-gold/30 dark:bg-brand-gold/10"
+                    style={innerFieldGlass(isDark)}
+                    className="flex-row items-center gap-1 rounded-full border px-3 py-1.5"
                     activeOpacity={0.75}
                   >
-                    <X size={12} color="#9C6D24" />
-                    <Text size="caption" className="font-plex-medium text-xs text-brand-gold-deep dark:text-brand-gold">
+                    <X size={12} color={accentIconColor} />
+
+                    <Text
+                      size="caption"
+                      className="font-plex-medium text-xs text-brand-gold-deep dark:text-brand-gold"
+                    >
                       #{tag.name}
                     </Text>
                   </TouchableOpacity>
                 ))}
               </View>
+
               <View className="mb-7 self-start">
                 <TouchableOpacity
                   onPress={() => setTagModalVisible(true)}
-                  className="flex-row-reverse items-center justify-center gap-2 self-end rounded-xl border border-dashed border-brand-gold-deep/40 px-4 py-3 dark:border-brand-gold/40"
+                  style={innerFieldGlass(isDark)}
+                  className="flex-row-reverse items-center justify-center gap-2 self-end rounded-xl border border-dashed px-4 py-3"
                   activeOpacity={0.8}
                   accessibilityLabel="فتح إضافة وسم"
                 >
-                  <Plus size={17} color="#9C6D24" />
-                  <Text size="small" className="font-plex-medium text-sm text-brand-gold-deep dark:text-brand-gold">
+                  <Plus size={17} color={accentIconColor} />
+
+                  <Text
+                    size="small"
+                    className="font-plex-medium text-sm text-brand-gold-deep dark:text-brand-gold"
+                  >
                     إضافة وسم
                   </Text>
                 </TouchableOpacity>
@@ -612,20 +829,32 @@ export default function NoteDetailScreen() {
               <View className="flex-row gap-3">
                 <TouchableOpacity
                   onPress={cancelEditing}
-                  className="flex-1 items-center rounded-xl border border-brand-gold-deep/30 py-3 dark:border-brand-gold/30"
+                  style={innerFieldGlass(isDark)}
+                  className="flex-1 items-center rounded-xl border py-3"
                   activeOpacity={0.8}
                 >
-                  <Text size="small" className="font-plex-semibold text-sm text-light-text dark:text-dark-text">
+                  <Text
+                    size="small"
+                    className="font-plex-semibold text-sm text-light-text dark:text-dark-text"
+                  >
                     إلغاء
                   </Text>
                 </TouchableOpacity>
+
                 <TouchableOpacity
                   onPress={handleSave}
                   className="flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-brand-gold-deep py-3 dark:bg-brand-gold"
                   activeOpacity={0.8}
                 >
-                  <Check size={17} color={isDark ? "#12220D" : "#F5F8F4"} />
-                  <Text size="small" className="font-plex-bold text-sm text-[#F5F8F4] dark:text-[#12220D]">
+                  <Check
+                    size={17}
+                    color={isDark ? "#12220D" : "#F5F8F4"}
+                  />
+
+                  <Text
+                    size="small"
+                    className="font-plex-bold text-sm text-[#F5F8F4] dark:text-[#12220D]"
+                  >
                     حفظ التعديلات
                   </Text>
                 </TouchableOpacity>
@@ -634,31 +863,56 @@ export default function NoteDetailScreen() {
           ) : (
             <>
               {quote ? (
-                <View className="mb-5 rounded-2xl border border-brand-gold-deep/20 bg-light-surface/65 p-5 dark:border-brand-gold/20 dark:bg-dark-surface/55">
+                <GlassCard radius={16} className="mb-5 p-5">
                   {noteType === "ayah" ? (
-                    <Text size="small" className="mb-2 text-center font-plex-medium text-sm text-light-muted dark:text-dark-muted">
+                    <Text
+                      size="small"
+                      className="mb-2 text-center font-plex-medium text-sm text-light-muted dark:text-dark-muted"
+                    >
                       قال الله تعالى:
                     </Text>
                   ) : null}
+
+                  {noteType === "hadith" ? (
+                    <Text
+                      size="body"
+                      lineHeight={24}
+                      className="mb-2 font-plex-semibold text-sm text-light-muted dark:text-dark-muted"
+                      // style={{ writingDirection: "rtl" }}
+                    >
+                      قال رسول الله ﷺ:
+                    </Text>
+                  ) : null}
+
                   <Text
                     size="quote"
                     lineHeight={40}
-                    className={`text-center text-xl leading-10 text-brand-gold-deep dark:text-brand-gold ${
-                      noteType === "ayah" ? "font-quran" : "font-plex"
-                    }`}
+                    className={`text-center text-xl leading-10 ${
+                      noteType === "ayah"
+                        ? "font-quran"
+                        : "font-plex"
+                    } text-brand-gold-deep dark:text-brand-gold`}
                     style={{ writingDirection: "rtl" }}
                   >
                     {quote}
                   </Text>
+
                   {noteType === "ayah" && note.surahName ? (
-                    <Text size="caption" className="mt-3 text-center font-plex-medium text-xs text-light-muted dark:text-dark-muted">
+                    <Text
+                      size="caption"
+                      className="mt-3 text-center font-plex-medium text-xs text-light-muted dark:text-dark-muted"
+                    >
                       {note.surahName}
                       {note.ayahNumber ? ` : ${note.ayahNumber}` : ""}
                     </Text>
                   ) : null}
+
                   {noteType === "hadith" &&
                   (note.hadithNarrator || note.hadithSource) ? (
-                    <Text size="caption" className="mt-3 text-center font-plex-medium text-xs text-light-muted dark:text-dark-muted">
+                    <Text
+                      size="caption"
+                      className="mt-3 text-center font-plex-medium text-xs text-light-muted dark:text-dark-muted"
+                    >
                       {[
                         note.hadithNarrator
                           ? `الراوي: ${note.hadithNarrator}`
@@ -669,28 +923,42 @@ export default function NoteDetailScreen() {
                         .join(" · ")}
                     </Text>
                   ) : null}
+
                   {noteActions}
-                </View>
+                </GlassCard>
               ) : null}
 
-              <View className="mb-5 rounded-2xl border border-brand-gold-deep/20 bg-light-surface/65 p-5 dark:border-brand-gold/20 dark:bg-dark-surface/55">
-                <Text size="small" className="mb-3 font-plex-semibold text-sm text-brand-gold-deep dark:text-brand-gold">
+              <GlassCard radius={16} className="mb-5 p-5">
+                <Text
+                  size="small"
+                  className="mb-3 font-plex-semibold text-sm text-brand-gold-deep dark:text-brand-gold"
+                >
                   تأملي
                 </Text>
-                <Text size="body" lineHeight={32} className="font-plex text-base leading-8 text-light-text dark:text-dark-text">
+
+                <Text
+                  size="body"
+                  lineHeight={32}
+                  className="font-plex text-base leading-8 text-light-text dark:text-dark-text"
+                >
                   {note.text}
                 </Text>
+
                 {!quote ? noteActions : null}
-              </View>
+              </GlassCard>
 
               {note.tags.length > 0 ? (
                 <View className="mb-5 flex-row flex-wrap justify-start gap-2">
                   {note.tags.map((tag) => (
                     <View
                       key={tag.id}
-                      className="rounded-full border border-brand-gold-deep/25 bg-brand-gold-deep/10 px-3 py-1.5 dark:border-brand-gold/25 dark:bg-brand-gold/10"
+                      style={innerFieldGlass(isDark)}
+                      className="rounded-full border px-3 py-1.5"
                     >
-                      <Text size="caption" className="font-plex-medium text-xs text-brand-gold-deep dark:text-brand-gold">
+                      <Text
+                        size="caption"
+                        className="font-plex-medium text-xs text-brand-gold-deep dark:text-brand-gold"
+                      >
                         # {tag.name}
                       </Text>
                     </View>
@@ -698,16 +966,25 @@ export default function NoteDetailScreen() {
                 </View>
               ) : null}
 
-              <View className="rounded-2xl border border-brand-gold-deep/15 bg-light-surface/45 p-4 dark:border-brand-gold/15 dark:bg-dark-surface/40">
+              <GlassCard radius={16} className="p-4">
                 <View className="flex-row items-stretch">
                   <View className="flex-1 pr-3">
                     <View className="mb-1.5 flex-row items-center gap-2">
-                      <CalendarDays size={16} color="#9C6D24" />
-                      <Text size="caption" className="font-plex-medium text-xs text-light-muted dark:text-dark-muted">
+                      <CalendarDays size={16} color={accentIconColor} />
+
+                      <Text
+                        size="caption"
+                        className="font-plex-medium text-xs text-light-muted dark:text-dark-muted"
+                      >
                         تاريخ الإنشاء
                       </Text>
                     </View>
-                    <Text size="caption" lineHeight={20} className="font-plex text-xs leading-5 text-light-text dark:text-dark-text">
+
+                    <Text
+                      size="caption"
+                      lineHeight={20}
+                      className="font-plex text-xs leading-5 text-light-text dark:text-dark-text"
+                    >
                       {formatDate(note.createdAt)}
                     </Text>
                   </View>
@@ -716,22 +993,32 @@ export default function NoteDetailScreen() {
 
                   <View className="flex-1 pl-3">
                     <View className="mb-1.5 flex-row items-center gap-2">
-                      <Clock3 size={16} color="#9C6D24" />
-                      <Text size="caption" className="font-plex-medium text-xs text-light-muted dark:text-dark-muted">
+                      <Clock3 size={16} color={accentIconColor} />
+
+                      <Text
+                        size="caption"
+                        className="font-plex-medium text-xs text-light-muted dark:text-dark-muted"
+                      >
                         آخر تحديث
                       </Text>
                     </View>
-                    <Text size="caption" lineHeight={20} className="font-plex text-xs leading-5 text-light-text dark:text-dark-text">
+
+                    <Text
+                      size="caption"
+                      lineHeight={20}
+                      className="font-plex text-xs leading-5 text-light-text dark:text-dark-text"
+                    >
                       {formatDate(note.updatedAt)}
                     </Text>
                   </View>
                 </View>
-              </View>
+              </GlassCard>
             </>
           )}
         </ScrollView>
       </KeyboardAvoidingView>
 
+      {/* مودال إضافة وسم */}
       <Modal
         visible={tagModalVisible}
         animationType="fade"
@@ -748,11 +1035,16 @@ export default function NoteDetailScreen() {
             accessibilityRole="button"
             accessibilityLabel="إغلاق إضافة وسم"
           />
-          <View className="rounded-3xl border border-brand-gold-deep/30 bg-light-bg p-5 dark:border-brand-gold/30 dark:bg-dark-bg">
+
+          <GlassCard radius={24} className="p-5">
             <View className="mb-5 flex-row items-center justify-between">
-              <Text size="body" className="font-plex-bold text-base text-light-text dark:text-dark-text">
+              <Text
+                size="body"
+                className="font-plex-bold text-base text-light-text dark:text-dark-text"
+              >
                 إضافة وسم
               </Text>
+
               <TouchableOpacity
                 onPress={() => setTagModalVisible(false)}
                 activeOpacity={0.7}
@@ -760,7 +1052,7 @@ export default function NoteDetailScreen() {
                 accessibilityLabel="إغلاق"
                 className="rounded-full p-1"
               >
-                <X size={20} color="#9C6D24" />
+                <X size={20} color={accentIconColor} />
               </TouchableOpacity>
             </View>
 
@@ -770,11 +1062,18 @@ export default function NoteDetailScreen() {
                 activeOpacity={0.8}
                 className="rounded-xl bg-brand-gold-deep px-4 py-3 dark:bg-brand-gold"
               >
-                <Text size="small" className="font-plex-bold text-sm text-[#12220D]">
+                <Text
+                  size="small"
+                  className="font-plex-bold text-sm text-[#12220D]"
+                >
                   إضافة
                 </Text>
               </TouchableOpacity>
-              <View className="flex-1 overflow-hidden rounded-xl border border-brand-gold-deep/25 bg-light-surface/65 dark:border-brand-gold/25 dark:bg-dark-surface/60">
+
+              <View
+                style={innerFieldGlass(isDark)}
+                className="flex-1 overflow-hidden rounded-xl border"
+              >
                 <TextInput
                   size="small"
                   value={newTag}
@@ -789,22 +1088,29 @@ export default function NoteDetailScreen() {
               </View>
             </View>
 
-            <Text size="small" className="mb-2 mt-5 font-plex-semibold text-sm text-light-text dark:text-dark-text">
+            <Text
+              size="small"
+              className="mb-2 mt-5 font-plex-semibold text-sm text-light-text dark:text-dark-text"
+            >
               اقتراحات سريعة:
             </Text>
+
             <View className="flex-row flex-wrap justify-start gap-2">
-              {["السكينة", "الذكر", "الصبر", "الدعاء", "الشكر"].map((tag) => {
-                const isSelected =
-                  draft?.tags.some((item) => item.name === tag) ?? false;
+              {SUGGESTED_TAGS.map((tagName) => {
+                const isSelected = Boolean(
+                  draft?.tags.some((tag) => tag.name === tagName),
+                );
+
                 return (
                   <TouchableOpacity
-                    key={tag}
-                    onPress={() => addSuggestedTag(tag)}
+                    key={tagName}
+                    onPress={() => addSuggestedTag(tagName)}
                     activeOpacity={0.8}
+                    style={!isSelected ? innerFieldGlass(isDark) : undefined}
                     className={`flex-row items-center rounded-full border px-3 py-1.5 ${
                       isSelected
                         ? "border-brand-gold-deep bg-brand-gold-deep dark:border-brand-gold dark:bg-brand-gold"
-                        : "border-brand-gold-deep/30 bg-brand-gold-deep/15 dark:border-brand-gold/30 dark:bg-brand-gold/15"
+                        : ""
                     }`}
                   >
                     <Text
@@ -815,88 +1121,120 @@ export default function NoteDetailScreen() {
                           : "text-brand-gold-deep dark:text-brand-gold"
                       }`}
                     >
-                      {tag}
+                      {tagName}
                     </Text>
                   </TouchableOpacity>
                 );
               })}
             </View>
-          </View>
+          </GlassCard>
         </KeyboardAvoidingView>
       </Modal>
 
+      {/* مودال اختيار السورة */}
       <Modal
         visible={surahPickerVisible}
+        animationType="slide"
         transparent
-        animationType="fade"
         onRequestClose={() => setSurahPickerVisible(false)}
       >
-        <View className="flex-1 justify-center bg-black/50 px-6 py-10">
-          <View className="max-h-full overflow-hidden rounded-3xl border border-brand-gold-deep/25 bg-light-bg dark:border-brand-gold/25 dark:bg-dark-bg">
-            <View className="flex-row items-center justify-between border-b border-brand-gold-deep/15 px-5 py-4 dark:border-brand-gold/15">
-              <Text size="body" className="font-plex-bold text-base text-light-text dark:text-dark-text">
+        <View className="flex-1 justify-end bg-black/60">
+          <Pressable
+            onPress={() => setSurahPickerVisible(false)}
+            className="flex-1"
+          />
+
+          <GlassCard
+            radius={24}
+            className="max-h-[70%] rounded-b-none px-5 pt-4 pb-8"
+          >
+            <View className="mb-3 flex-row items-center justify-between">
+              <Text
+                size="body"
+                className="font-plex-bold text-base text-light-text dark:text-dark-text"
+              >
                 اختر السورة
               </Text>
+
               <TouchableOpacity
                 onPress={() => setSurahPickerVisible(false)}
-                accessibilityLabel="إغلاق اختيار السورة"
-                className="p-1"
+                className="rounded-full p-1"
               >
-                <X size={20} color="#9C6D24" />
+                <X size={20} color={accentIconColor} />
               </TouchableOpacity>
             </View>
+
             <FlatList
               data={SURAHS}
               keyExtractor={(item) => String(item.surahNumber)}
-              keyboardShouldPersistTaps="handled"
-              renderItem={({ item }) => (
-                <TouchableOpacity
-                  onPress={() => {
-                    if (!draft) return;
-                    setDraft({
-                      ...draft,
-                      surahName: item.surahName,
-                      ayahNumber:
-                        item.surahName === draft.surahName
-                          ? draft.ayahNumber
-                          : undefined,
-                    });
-                    setSurahPickerVisible(false);
-                  }}
-                  className="flex-row-reverse items-center justify-between border-b border-brand-gold-deep/10 px-5 py-3.5 dark:border-brand-gold/10"
-                  activeOpacity={0.75}
-                >
-                  <Text size="small" className="font-plex text-sm text-light-muted dark:text-dark-muted">
-                    {item.ayahCount} آية
-                  </Text>
-                  <Text size="small" className="font-plex-medium text-sm text-light-text dark:text-dark-text">
-                    {item.surahNumber}. {item.surahName}
-                  </Text>
-                </TouchableOpacity>
-              )}
+              showsVerticalScrollIndicator={false}
+              renderItem={({ item }) => {
+                const isSelected = item.surahName === draft?.surahName;
+
+                return (
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (!draft) return;
+
+                      setDraft({
+                        ...draft,
+                        surahName: item.surahName,
+                        ayahNumber:
+                          draft.ayahNumber &&
+                          draft.ayahNumber <= item.ayahCount
+                            ? draft.ayahNumber
+                            : undefined,
+                      });
+
+                      setSurahPickerVisible(false);
+                    }}
+                    style={isSelected ? innerFieldGlass(isDark) : undefined}
+                    className="mb-1.5 flex-row items-center justify-between rounded-xl border border-transparent px-4 py-3"
+                  >
+                    <Text
+                      size="small"
+                      className={`font-plex-medium text-sm ${
+                        isSelected
+                          ? "text-brand-gold-deep dark:text-brand-gold"
+                          : "text-light-text dark:text-dark-text"
+                      }`}
+                    >
+                      {item.surahNumber}. {item.surahName}
+                    </Text>
+
+                    <Text
+                      size="caption"
+                      className="font-plex text-xs text-light-muted dark:text-dark-muted"
+                    >
+                      {item.ayahCount} آية
+                    </Text>
+                  </TouchableOpacity>
+                );
+              }}
             />
-          </View>
+          </GlassCard>
         </View>
       </Modal>
 
+      {/* تنبيه تأكيد الحذف */}
       <CustomAlert
         visible={deleteAlertVisible}
         title="حذف التأمل"
         message="هل أنت متأكد من حذف هذا التأمل؟ لا يمكن التراجع عن هذا الإجراء."
         confirmText="حذف"
         cancelText="إلغاء"
-        variant="destructive"
+        onConfirm={() => void confirmDelete()}
         onCancel={() => setDeleteAlertVisible(false)}
-        onConfirm={confirmDelete}
       />
+
+      {/* تنبيه التحقق والأخطاء */}
       <CustomAlert
         visible={validationAlertMessage !== null}
         title="تنبيه"
         message={validationAlertMessage ?? ""}
         confirmText="حسناً"
-        cancelText=""
-        onCancel={() => setValidationAlertMessage(null)}
         onConfirm={() => setValidationAlertMessage(null)}
+        onCancel={() => setValidationAlertMessage(null)}
       />
     </SafeAreaView>
   );

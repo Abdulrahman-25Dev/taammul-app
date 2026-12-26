@@ -1,4 +1,3 @@
-
 import React, {
   forwardRef,
   useCallback,
@@ -42,6 +41,15 @@ export interface EditProfileSheetRef {
 
 const PROFILE_DIRECTORY = "profile-images/";
 
+const innerFieldGlass = (isDark: boolean) => ({
+  backgroundColor: isDark
+    ? "rgba(255, 255, 255, 0.06)"
+    : "rgba(255, 255, 255, 0.45)",
+  borderColor: isDark
+    ? "rgba(255, 255, 255, 0.14)"
+    : "rgba(255, 255, 255, 0.70)",
+});
+
 const EditProfileSheet = forwardRef<EditProfileSheetRef>((_, ref) => {
   const bottomSheetRef = useRef<BottomSheetModal>(null);
 
@@ -63,17 +71,28 @@ const EditProfileSheet = forwardRef<EditProfileSheetRef>((_, ref) => {
   );
   const [isSaving, setIsSaving] = useState(false);
 
+  // Translucent glass surface for the bottom sheet modal
+  const sheetBackgroundColor = isDark
+    ? "rgba(15, 27, 9, 0.90)"
+    : "rgba(215, 225, 209, 0.92)";
+  const sheetBorderColor = isDark
+    ? "rgba(255, 255, 255, 0.14)"
+    : "rgba(255, 255, 255, 0.65)";
   const themeTextColor = isDark ? "#F5F8F4" : "#12230B";
   const themeMutedColor = isDark ? "#B8C6B3" : "#3A4F31";
 
-  useImperativeHandle(ref, () => ({
-    present: () => {
-      setNameDraft(displayName);
-      setImageDraft(profileImageUri);
-      bottomSheetRef.current?.present();
-    },
-    dismiss: () => bottomSheetRef.current?.dismiss(),
-  }), [displayName, profileImageUri]);
+  useImperativeHandle(
+    ref,
+    () => ({
+      present: () => {
+        setNameDraft(displayName);
+        setImageDraft(profileImageUri);
+        bottomSheetRef.current?.present();
+      },
+      dismiss: () => bottomSheetRef.current?.dismiss(),
+    }),
+    [displayName, profileImageUri],
+  );
 
   const renderBackdrop = useCallback(
     (props: any) => (
@@ -217,12 +236,17 @@ const EditProfileSheet = forwardRef<EditProfileSheetRef>((_, ref) => {
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
       backgroundStyle={{
-        backgroundColor: isDark ? "#0F1B09" : "#D7E1D1",
+        backgroundColor: sheetBackgroundColor,
         borderTopLeftRadius: 28,
         borderTopRightRadius: 28,
+        borderWidth: 1,
+        borderColor: sheetBorderColor,
+        borderBottomWidth: 0,
       }}
       handleIndicatorStyle={{
-        backgroundColor: themeMutedColor,
+        backgroundColor: isDark
+          ? "rgba(255, 255, 255, 0.35)"
+          : "rgba(18, 35, 11, 0.25)",
         width: 42,
       }}
     >
@@ -235,7 +259,8 @@ const EditProfileSheet = forwardRef<EditProfileSheetRef>((_, ref) => {
 
           <TouchableOpacity
             onPress={() => bottomSheetRef.current?.dismiss()}
-            className="h-[38px] w-[38px] items-center justify-center rounded-xl bg-light-surface dark:bg-dark-surface"
+            style={innerFieldGlass(isDark)}
+            className="h-[38px] w-[38px] items-center justify-center rounded-xl border"
           >
             <X size={20} color={themeTextColor} />
           </TouchableOpacity>
@@ -244,7 +269,10 @@ const EditProfileSheet = forwardRef<EditProfileSheetRef>((_, ref) => {
         {/* Profile Image */}
         <View className="mb-7 items-center">
           <View className="relative">
-            <View className="h-[112px] w-[112px] items-center justify-center overflow-hidden rounded-full border-2 border-brand-gold-deep/40 bg-light-surface dark:border-brand-gold/40 dark:bg-dark-surface">
+            <View
+              style={innerFieldGlass(isDark)}
+              className="h-[112px] w-[112px] items-center justify-center overflow-hidden rounded-full border-2"
+            >
               {imageDraft ? (
                 <Image
                   source={{ uri: imageDraft }}
@@ -303,7 +331,14 @@ const EditProfileSheet = forwardRef<EditProfileSheetRef>((_, ref) => {
             placeholderTextColor={themeMutedColor}
             maxLength={32}
             returnKeyType="done"
-            className="rounded-xl border border-light-border bg-light-surface px-4 py-3 text-sm text-light-text dark:border-dark-border dark:bg-dark-surface dark:text-dark-text"
+            style={[
+              innerFieldGlass(isDark),
+              {
+                color: themeTextColor,
+                textAlign: "right",
+              },
+            ]}
+            className="rounded-xl border px-4 py-3 text-sm"
           />
 
           <Text className="mt-2 text-[11px] text-light-muted dark:text-dark-muted">

@@ -1,4 +1,3 @@
-
 import React, { type ComponentRef, useRef, useState } from "react";
 import {
   View,
@@ -15,12 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { AmbientBackground } from "../../components/AmbientBackground";
 import { GlassCard } from "../../components/GlassCard";
-import {
-  X,
-  Check,
-  ChevronDown,
-  Plus,
-} from "lucide-react-native";
+import { X, Check, ChevronDown, Plus } from "lucide-react-native";
 import { useNotesStore } from "../../store/useNotesStore";
 import {
   getAllSurahs,
@@ -53,6 +47,7 @@ const SURAHS = getAllSurahs();
 const HADITH_PREFIX = "قال رسول الله ﷺ: ";
 
 type NoteType = "ayah" | "hadith" | "reflection";
+type HadithKind = "saying" | "narration";
 
 const normalizeSurahSearch = (value: string) =>
   value
@@ -92,6 +87,7 @@ export default function AddScreen() {
   const [surahSearch, setSurahSearch] = useState("");
 
   // حقول خاصة بالحديث
+  const [hadithKind, setHadithKind] = useState<HadithKind>("saying");
   const [hadithBody, setHadithBody] = useState("");
   const [hadithNarrator, setHadithNarrator] = useState("");
   const [hadithSource, setHadithSource] = useState("");
@@ -165,6 +161,28 @@ export default function AddScreen() {
     setTags((prev) => prev.filter((_, idx) => idx !== indexToRemove));
   };
 
+  const buildHadithText = () => {
+    const body = hadithBody.trim();
+    if (!body) return undefined;
+
+    if (hadithKind === "saying") {
+      return body.startsWith(HADITH_PREFIX.trim())
+        ? body
+        : `${HADITH_PREFIX}${body}`;
+    }
+
+    const narrator = hadithNarrator.trim();
+    const startsWithNarration = /^(عن|سمعت|رأيت|كان|أوصاني|صليت)/u.test(
+      body,
+    );
+
+    if (narrator && !startsWithNarration) {
+      return `عن ${narrator}: ${body}`;
+    }
+
+    return body;
+  };
+
   const handleSave = async () => {
     if (!text.trim()) {
       Alert.alert("تنبيه", "فضلاً اكتب نص التأمل أو الفائدة أولاً.");
@@ -177,7 +195,7 @@ export default function AddScreen() {
     }
 
     if (type === "hadith" && !hadithBody.trim()) {
-      Alert.alert("تنبيه", "فضلاً اكتب متن الحديث أولاً.");
+      Alert.alert("تنبيه", "فضلاً اكتب متن الحديث أو المروي أولاً.");
       return;
     }
 
@@ -189,10 +207,7 @@ export default function AddScreen() {
         ayahNumber: type === "ayah" ? Number(ayahNumber) : undefined,
         ayahText: type === "ayah" ? (resolvedAyahText ?? "") : undefined,
 
-        hadithText:
-          type === "hadith"
-            ? `${HADITH_PREFIX}${hadithBody.trim()}`
-            : undefined,
+        hadithText: type === "hadith" ? buildHadithText() : undefined,
 
         hadithNarrator:
           type === "hadith" ? hadithNarrator.trim() : undefined,
@@ -211,6 +226,7 @@ export default function AddScreen() {
       setSurahName("");
       setSelectedSurahNumber(null);
       setAyahNumber("");
+      setHadithKind("saying");
       setHadithBody("");
       setHadithNarrator("");
       setHadithSource("");
@@ -473,7 +489,7 @@ export default function AddScreen() {
               ) : ayahNumber.trim() && selectedSurah ? (
                 <Text
                   size="caption"
-                  className="mb-2 text-right text-xs font-plex text-light-muted dark:text-dark-muted"
+                  className="mb-2 text-xs font-plex text-light-muted dark:text-dark-muted"
                 >
                   عدد آيات السورة: {selectedSurah.ayahCount}
                 </Text>
@@ -488,6 +504,60 @@ export default function AddScreen() {
                 size="small"
                 className="text-light-text dark:text-dark-text text-sm font-plex-semibold mb-2.5"
               >
+                نوع الحديث
+              </Text>
+
+              <View
+                style={innerFieldGlass(isDark)}
+                className="mb-3 flex-row rounded-xl border p-1"
+              >
+                <TouchableOpacity
+                  onPress={() => setHadithKind("saying")}
+                  activeOpacity={0.8}
+                  className={`flex-1 py-2 rounded-lg items-center ${
+                    hadithKind === "saying"
+                      ? "bg-brand-gold-deep dark:bg-brand-gold"
+                      : ""
+                  }`}
+                >
+                  <Text
+                    size="caption"
+                    className={`font-plex-semibold text-xs ${
+                      hadithKind === "saying"
+                        ? "text-[#F5F8F4] dark:text-[#12220D]"
+                        : "text-light-muted dark:text-dark-muted"
+                    }`}
+                  >
+                    قولي
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() => setHadithKind("narration")}
+                  activeOpacity={0.8}
+                  className={`flex-1 py-2 rounded-lg items-center ${
+                    hadithKind === "narration"
+                      ? "bg-brand-gold-deep dark:bg-brand-gold"
+                      : ""
+                  }`}
+                >
+                  <Text
+                    size="caption"
+                    className={`font-plex-semibold text-xs ${
+                      hadithKind === "narration"
+                        ? "text-[#F5F8F4] dark:text-[#12220D]"
+                        : "text-light-muted dark:text-dark-muted"
+                    }`}
+                  >
+                    فعلي / مروي
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              <Text
+                size="small"
+                className="text-light-text dark:text-dark-text text-sm font-plex-semibold mb-2.5"
+              >
                 نص الحديث
               </Text>
 
@@ -495,17 +565,16 @@ export default function AddScreen() {
                 style={innerFieldGlass(isDark)}
                 className="mb-3 min-h-[110px] overflow-hidden rounded-xl border p-3.5"
               >
-                {/* البادئة الثابتة */}
-                <Text
-                  size="body"
-                  lineHeight={24}
-                  className="mb-1 font-plex-semibold text-sm text-light-muted dark:text-dark-muted"
-                  // style={{ writingDirection: "rtl" }}
-                >
-                  قال رسول الله ﷺ:
-                </Text>
+                {hadithKind === "saying" && (
+                  <Text
+                    size="body"
+                    lineHeight={24}
+                    className="mb-1 font-plex-semibold text-sm text-light-muted dark:text-dark-muted"
+                  >
+                    {HADITH_PREFIX.trim()}
+                  </Text>
+                )}
 
-                {/* متن الحديث القابل للكتابة */}
                 <TextInput
                   size="small"
                   lineHeight={24}
@@ -513,9 +582,12 @@ export default function AddScreen() {
                   onChangeText={setHadithBody}
                   multiline
                   numberOfLines={3}
-                  textAlign="right"
                   textAlignVertical="top"
-                  placeholder="اكتب متن الحديث هنا..."
+                  placeholder={
+                    hadithKind === "saying"
+                      ? "اكتب متن الحديث هنا..."
+                      : "مثال: أوصاني خليلي ﷺ بثلاث... أو عن عائشة رضي الله عنها..."
+                  }
                   placeholderTextColor="#6B7863"
                   className="min-h-[70px] font-plex text-sm leading-6 text-brand-gold-deep dark:text-brand-gold"
                   style={{
@@ -542,7 +614,7 @@ export default function AddScreen() {
                   onChangeText={setHadithNarrator}
                   placeholder="مثال: أبو هريرة رضي الله عنه"
                   placeholderTextColor="#6B7863"
-                  className="px-3.5 py-3 font-plex text-sm text-right text-light-text dark:text-dark-text"
+                  className="px-3.5 py-3 font-plex text-sm text-light-text dark:text-dark-text"
                 />
               </View>
 
@@ -563,7 +635,7 @@ export default function AddScreen() {
                   onChangeText={setHadithSource}
                   placeholder="مثال: صحيح البخاري، رواه مسلم"
                   placeholderTextColor="#6B7863"
-                  className="px-3.5 py-3 font-plex text-sm text-right text-light-text dark:text-dark-text"
+                  className="px-3.5 py-3 font-plex text-sm text-light-text dark:text-dark-text"
                 />
               </View>
             </GlassCard>
@@ -593,7 +665,7 @@ export default function AddScreen() {
                 placeholder="دوّن هنا ما استقر في قلبك من معنى أو فائدة..."
                 placeholderTextColor="#6B7863"
                 maxLength={500}
-                className="text-light-text dark:text-dark-text font-plex text-sm text-right leading-6 min-h-[110px]"
+                className="text-light-text dark:text-dark-text font-plex text-sm leading-6 min-h-[110px]"
                 textAlignVertical="top"
               />
 
@@ -677,7 +749,7 @@ export default function AddScreen() {
             <View className="mb-5 flex-row items-center justify-between">
               <Text
                 size="body"
-                className="text-light-text dark:text-dark-text text-right font-plex-bold text-base"
+                className="text-light-text dark:text-dark-text font-plex-bold text-base"
               >
                 إضافة وسم
               </Text>
@@ -720,7 +792,7 @@ export default function AddScreen() {
                   placeholderTextColor="#6B7863"
                   returnKeyType="done"
                   onSubmitEditing={handleAddTag}
-                  className="px-3.5 py-3 text-right font-plex text-sm text-light-text dark:text-dark-text"
+                  className="px-3.5 py-3 font-plex text-sm text-light-text dark:text-dark-text"
                 />
               </View>
             </View>
@@ -777,9 +849,7 @@ export default function AddScreen() {
       <AyahPickerSheet
         ref={ayahPickerRef}
         surahNumber={selectedSurahNumber}
-        selectedAyahNumber={
-          isAyahNumberInRange ? parsedAyahNumber : null
-        }
+        selectedAyahNumber={isAyahNumberInRange ? parsedAyahNumber : null}
         onSelect={handleSelectAyah}
       />
     </SafeAreaView>
